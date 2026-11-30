@@ -25,3 +25,9 @@ A rule the codebase follows — naming, patterns, and where things live.
 - **Why:** One linear message list keeps back/jump exact, while the new hire's Teams, the manager's Teams and Slack each show only their own conversation.
 - **Where:** `src/engine/types.ts` (`ChatMessage.thread`), `src/scenes/teams-days-1-3/scene.tsx`.
 - **Learned:** 2026-11-30.
+
+## The demo's "today" is DEMO_TODAY (= Day 3)
+- **What:** Age calculations (90-day review reminders, "N days ago") use `daysSince(iso)` against `DEMO_TODAY` ('2027-01-13', Day 3 of the story). Never use the real clock.
+- **Why:** The demo must look the same on any date it is presented. The stale-topic reminder (contacts-and-approvers.md, reviewed 2026-09-30 → 105 days) depends on it.
+- **Where:** `src/data/dataset.ts` (`DEMO_TODAY`, `REVIEW_REMINDER_DAYS`), `src/data/selectors.ts` (`daysSince`, `staleDocs`).
+- **Learned:** 2026-11-30.

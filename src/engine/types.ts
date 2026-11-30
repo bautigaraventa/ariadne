@@ -18,7 +18,13 @@ export type ChatCard =
   | { kind: 'actions'; title: string; actions: string[] }
   | { kind: 'note'; title: string; body: string }
   /** Step-by-step answer from a knowledge-base topic, with its cited source. */
-  | { kind: 'kb-answer'; topicId: string; flaggable?: boolean }
+  | {
+      kind: 'kb-answer';
+      topicId: string;
+      flaggable?: boolean;
+      /** Knowledge-base revisions in force when the answer was given (default: none). */
+      revisionIds?: string[];
+    }
   /** Requests grouped by type (access, software, environment, IT), with live status. */
   | { kind: 'checklist'; title: string; requestIds: string[] }
   /** One card per filed request: ID, system, approver, typical wait, filing time, live status. */
@@ -26,7 +32,11 @@ export type ChatCard =
   /** Exact instructions for a step that still needs a human (dataset HUMAN_STEPS). */
   | { kind: 'instructions'; stepId: string }
   /** Compact table of requests with their live status (manager view, Slack). */
-  | { kind: 'status-table'; title: string; requestIds: string[] };
+  | { kind: 'status-table'; title: string; requestIds: string[] }
+  /** 90-day review reminder for a stale document. */
+  | { kind: 'stale-reminder'; docId: string }
+  /** Weekly knowledge-gap report (dataset KNOWLEDGE_GAPS). */
+  | { kind: 'gap-report'; title: string };
 
 /**
  * Everything a step can change. The engine never mutates it: each step

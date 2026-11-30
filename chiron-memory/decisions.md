@@ -19,3 +19,15 @@ A choice made and the reasoning behind it — the path taken over the alternativ
 - **Why:** The scenes, the manager view, Slack and the later Chiron view must agree at every step. A test checks every Teams step against `statusesAt`, so a scene can't drift from the data.
 - **Where:** `src/data/selectors.ts` (`statusAt`, `toMinutes`), `src/engine/helpers.ts` (`setClock`), `src/scenes/teams-days-1-3/`.
 - **Learned:** 2026-11-30, Teams days 1–3 scene. This replaced end-of-day-only statuses, which could not show "reminder, then escalation" within Day 2.
+
+## Knowledge-base edits are dataset revisions, carried by each answer
+- **What:** An owner's edit is a `KB_REVISIONS` entry (doc, topic step, before/after, new review date). Steps and review dates are read through `topicSteps(topicId, revisionIds)` and `docLastReviewed(docId, revisionIds)`. A `kb-answer` card stores the `revisionIds` in force when it was sent, and the scene keeps the applied revisions in `state.extra.revisions`.
+- **Why:** "Edit the document, and the next answer uses it right away" must show the old answer staying old, the new one new, and 'back' undoing the edit. The original dataset is never mutated, so earlier scenes (e.g. the Teams citation dated Dec 7) are unaffected.
+- **Where:** `src/data/dataset.ts`, `src/data/selectors.ts`, `src/components/Kb.tsx`, `src/components/KbDocument.tsx`, `src/scenes/behind-the-scenes/`.
+- **Learned:** 2026-11-30, Behind the scenes scene.
+
+## Knowledge-base documents are rendered from the dataset, not stored as Markdown text
+- **What:** `KbDocument` assembles each document's content from the dataset: `KB_TOPICS` steps, `REQUESTS` with that `kbDocId`, `HUMAN_STEPS`, `PRESTART_CHECKLIST`, approvers. Its header comes from `KB_DOCUMENTS`. To add content to a document, add data that cites its `docId`; don't write a body string.
+- **Why:** The scene's claim is that the document, the pre-start email and the agent's answers come from one source. Rendering instead of copying makes that literally true and keeps the scenes consistent.
+- **Where:** `src/components/KbDocument.tsx`.
+- **Learned:** 2026-11-30, Behind the scenes scene.

@@ -4,6 +4,9 @@
  */
 import {
   DAY_LABELS,
+  DEMO_TODAY,
+  KB_REVISIONS,
+  REVIEW_REMINDER_DAYS,
   HUMAN_STEPS,
   KB_DOCUMENTS,
   KB_TOPICS,
@@ -107,3 +110,42 @@ export const formatLongDate = (iso: string) =>
 /** "Nov 15, 2026" for a YYYY-MM-DD string. */
 export const formatDocDate = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+// ---------------------------------------------------------------------------
+// Knowledge-base revisions and freshness
+// ---------------------------------------------------------------------------
+
+const revisionsFor = (ids: readonly string[] = []) => KB_REVISIONS.filter((r) => ids.includes(r.id));
+
+/** A topic's steps with the given owner revisions applied (none = the original document). */
+export function topicSteps(topicId: string, revisionIds: readonly string[] = []): string[] {
+  const steps = [...getKbTopic(topicId).steps];
+  for (const r of revisionsFor(revisionIds)) if (r.topicId === topicId) steps[r.stepIndex] = r.after;
+  return steps;
+}
+
+/** A document's last-reviewed date with the given revisions applied. */
+export function docLastReviewed(docId: string, revisionIds: readonly string[] = []): string {
+  const revs = revisionsFor(revisionIds).filter((r) => r.docId === docId);
+  return revs.length ? revs[revs.length - 1].reviewedOn : getKbDoc(docId).lastReviewed;
+}
+
+export function getRevision(id: string) {
+  const r = KB_REVISIONS.find((x) => x.id === id);
+  if (!r) throw new Error(`Unknown revision id "${id}" in dataset`);
+  return r;
+}
+
+/** Whole days between a YYYY-MM-DD date and the demo's "today". */
+export function daysSince(iso: string, today: string = DEMO_TODAY): number {
+  return Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${iso}T12:00:00Z`)) / 86_400_000);
+}
+
+/** Documents not reviewed in REVIEW_REMINDER_DAYS (as of DEMO_TODAY). */
+export const staleDocs = () => KB_DOCUMENTS.filter((d) => daysSince(d.lastReviewed) > REVIEW_REMINDER_DAYS);
+
+/** Artemis adoption counter: new hires in the dataset who used the agent (all of them, in the story). */
+export function artemisAdoption() {
+  const newHires = PEOPLE.filter((p) => p.role === 'new-hire').length;
+  return { used: newHires, total: newHires };
+}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { RequestStatus } from '../data/dataset';
 import type { ChatCard, ChatMessage } from '../engine/types';
 import { Avatar, displayName } from './Avatar';
-import { KbAnswer } from './Kb';
+import { GapReport, KbAnswer, StaleReminder } from './Kb';
 import { ChecklistCard, FiledCards, InstructionsCard, StatusTable } from './Onboarding';
 import { RequestList } from './RequestList';
 
@@ -99,10 +99,12 @@ function Card({ card, statuses }: { card: ChatCard; statuses: Record<string, Req
         </div>
       )}
       {card.kind === 'note' && <p className="chat-card-note">{card.body}</p>}
-      {card.kind === 'kb-answer' && <KbAnswer topicId={card.topicId} flaggable={card.flaggable} />}
+      {card.kind === 'kb-answer' && <KbAnswer topicId={card.topicId} flaggable={card.flaggable} revisionIds={card.revisionIds} />}
       {card.kind === 'checklist' && <ChecklistCard requestIds={card.requestIds} statuses={statuses} />}
       {card.kind === 'filed' && <FiledCards requestIds={card.requestIds} statuses={statuses} />}
       {card.kind === 'instructions' && <InstructionsCard stepId={card.stepId} />}
+      {card.kind === 'stale-reminder' && <StaleReminder docId={card.docId} />}
+      {card.kind === 'gap-report' && <GapReport />}
       {card.kind === 'status-table' && <StatusTable requestIds={card.requestIds} statuses={statuses} />}
     </div>
   );

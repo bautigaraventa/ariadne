@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "summary": "Added the 9-step 'Behind the scenes' scene at Day 3. It shows the CVS-owned onboarding-knowledge repository (folder tree and index of every dataset document), opens a document with its header and content, and has the owner edit one fact. Ariadne's next answer uses the change and the new review date right away, and back restores the old answer. A 90-day review reminder goes to the owner of a stale topic, followed by a weekly knowledge-gap report that includes the Teams 'I don't know' question. It ends on a mock Artemis catalog and asset page listing Ariadne with owner, governance status and an adoption counter.",
+  "decisions": [
+    {
+      "decision": "Owner edits are modelled as dataset revisions (KB_REVISIONS), and each answer card carries the revisions in force when it was given",
+      "rationale": "Shows the old answer staying old and the new answer using the edit immediately. 'Back' undoes the edit through the normal state replay, and the original dataset is never mutated, so earlier scenes' citations stay correct",
+      "alternatives_considered": ["Mutating the topic text in scene state", "Hard-coding two answer texts in the scene"]
+    },
+    {
+      "decision": "Documents are rendered from the dataset (topics, requests, human steps, checklist, approvers) rather than stored as separate Markdown text",
+      "rationale": "The documents, the pre-start email and the agent's answers can never disagree, which is the point the scene makes",
+      "alternatives_considered": ["Writing a Markdown body per document in the dataset"]
+    },
+    {
+      "decision": "The demo's 'today' is DEMO_TODAY = 2027-01-13 (Day 3), and contacts-and-approvers.md's last review moves to 2026-09-30 (105 days)",
+      "rationale": "No document was older than 90 days. This one is not cited in the earlier scenes, so moving it changes nothing they show",
+      "alternatives_considered": ["Adding a new stale document to the folder"]
+    },
+    {
+      "decision": "The reminder and gap report go to owners as messages in their own Teams chat with Ariadne",
+      "rationale": "That's how the agent reaches owners in the pitch, and it reuses the Teams look the audience already knows",
+      "alternatives_considered": ["Email", "An 'Insights' tab in the repository"]
+    },
+    {
+      "decision": "The adoption counter shows 'new hires who used it: 1 of 1 (100%)' computed from the dataset",
+      "rationale": "The acceptance criterion ties it to the number of new hires in the dataset, and 100% matches the pitch's week-one Artemis adoption target",
+      "alternatives_considered": ["A larger invented adoption number"]
+    }
+  ],
+  "changes": [
+    { "area": "src/data/dataset.ts", "what": "DEMO_TODAY, REVIEW_REMINDER_DAYS, KB_REVISIONS (one edit to software/developer-tools.md), KNOWLEDGE_GAPS (includes OUT_OF_SCOPE.question), ARTEMIS (fictional listing and 5 invented neighbouring assets); contacts-and-approvers.md last reviewed → 2026-09-30; imports BRAND for the listing name", "why": "Data for the scene" },
+    { "area": "src/data/selectors.ts", "what": "topicSteps, docLastReviewed, getRevision, daysSince, staleDocs, artemisAdoption", "why": "Revision-aware content and freshness maths" },
+    { "area": "src/components/Kb.tsx, src/components/Chat.tsx, src/engine/types.ts", "what": "TopicSteps, KbSource and KbAnswer accept revisionIds. New StaleReminder and GapReport cards (stale-reminder, gap-report)", "why": "Answers that reflect edits; reminder and report in chat" },
+    { "area": "src/components/KbDocument.tsx", "what": "Document view: front-matter header (topic, owner, last_reviewed, applies_to) and content assembled from the dataset, with an optional diff of one revision", "why": "Readable documents with no duplicated content" },
+    { "area": "src/scenes/behind-the-scenes/", "what": "scene.tsx (9 steps with notes), RepoView.tsx (document-site look, tree, index, open document, 'Ask Ariadne' preview panel, saved banner), ArtemisView.tsx (catalog and asset detail in the Artemis look), behind-the-scenes.css, scene.test.tsx (7 tests)", "why": "The work order's scene" },
+    { "area": "src/styles.css", "what": "Styles for the reminder and gap-report cards", "why": "Visual design" },
+    { "area": "src/engine/engine.test.ts", "what": "Expected scene order includes behind-the-scenes", "why": "New scene in the script" },
+    { "area": "docs/SCENE_GUIDE.md, chiron-memory/", "what": "Documented the new dataset parts, selectors and components. Recorded the revisions decision, the DEMO_TODAY convention, and a heredoc gotcha", "why": "For the remaining work orders" }
+  ],
+  "acceptance_criteria": [
+    { "criterion": "The folder view lists exactly the knowledge documents in the shared dataset", "status": "met", "evidence": "Test: the tree's files and the index rows equal KB_DOCUMENTS IDs exactly (7). The tree is built from dataset paths. Screenshot bts-01." },
+    { "criterion": "Each opened document shows an owner and a last reviewed date that match the dataset and the citations in the Teams scene", "status": "met", "evidence": "Test renders all 7 documents and checks owner, last_reviewed and applies_to against the dataset. It also renders the Teams citation step and confirms the cited document (developer-tools.md, Marcus Reed, Dec 7, 2026) is the one opened here, with the same date." },
+    { "criterion": "After the edit step, the following Ariadne answer shows the changed fact and the updated review date; pressing 'back' restores the old answer", "status": "met", "evidence": "Test at 'ask-after': two answers, the first with the old step and Dec 7, 2026, the second with the new step and Jan 13, 2027, and the header shows 2027-01-13. After two backs there is one answer with the old text, the original date is back, and the dataset original is unchanged. Screenshot bts-05." },
+    { "criterion": "The knowledge-gap report includes the question that got the honest 'I don't know' in the Teams scene", "status": "met", "evidence": "Test: the gap rows include OUT_OF_SCOPE.question and the exact text of the Teams scene's 'oos-q' message, computed from that scene's state. Screenshot bts-07." },
+    { "criterion": "The stale-topic reminder names a document whose last reviewed date is more than 90 days before the demo's 'today'", "status": "met", "evidence": "Test: DEMO_TODAY equals Day 3's date, and the reminder names contacts-and-approvers.md with daysSince = 105 > 90, displayed as '105 days ago'." },
+    { "criterion": "The Artemis page shows Ariadne's listing with no real CVS or Artemis data, and the adoption counter matches the number of new hires in the dataset", "status": "met", "evidence": "Test on the catalog and detail steps: the counter equals the count of new-hire people (1), governance chips come from the dataset, the owner is from the dataset, and the page has no URLs or .com hosts. All listing and neighbouring asset names and IDs are invented (none of the screenshot's asset names), and the repo-wide denylist scan passes. Screenshots bts-08/09." },
+    { "criterion": "Every step works with back, jump and reset without leftover state", "status": "met", "evidence": "Test: forward through all 9 steps with snapshots, then each back equals the previous snapshot. Jumping away and back gives the exact first-step HTML, and reset returns to the first scene of the script." }
+  ],
+  "deviations": [
+    { "what": "contacts-and-approvers.md's last-reviewed date changed from 2026-12-10 to 2026-09-30", "why": "The stale-topic reminder needs a document more than 90 days old, and no existing scene cites this one" },
+    { "what": "The 'repository' is shown as a document site with a folder tree (after screenshot 6), not a code-hosting UI", "why": "Screenshot 6 is where CVS teams keep documents, and the pitch allows Markdown in a repository or a document site with the same structure" }
+  ],
+  "follow_ups": [
+    { "item": "The Impact finale could reuse artemisAdoption() and PITCH figures for its Artemis line", "kind": "open_item" },
+    { "item": "Visual match to screenshots 6 and 7 was judged only by me, from rendered screenshots", "kind": "risk" }
+  ]
+}

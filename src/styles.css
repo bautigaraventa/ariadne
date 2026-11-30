@@ -877,3 +877,28 @@ select {
   padding: 14px 16px;
   color: var(--muted);
 }
+.kb-reminder {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.kb-reminder-age {
+  color: #8a5a00;
+}
+.kb-gaps {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+.kb-gaps th {
+  text-align: left;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.kb-gaps td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border);
+}

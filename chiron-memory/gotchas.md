@@ -19,3 +19,9 @@ A non-obvious pitfall or trap, learned the hard way.
 - **Why:** A test checking the Slack look got 'teams' from the outer scene root.
 - **Where:** `src/components/SceneRenderer.tsx`, `src/components/Themed.tsx`, `src/scenes/teams-days-1-3/scene.test.tsx`.
 - **Learned:** 2026-11-30.
+
+## Bash heredocs with apostrophes in JSX/TS text fail on this machine
+- **What:** Writing source files through a `cat <<'EOF'` heredoc in the Bash tool failed twice with "unexpected EOF while looking for matching `'`" when the content contained apostrophes in strings (e.g. `"I don't know"`). Nothing in the command ran. Use the Write tool for any new source file.
+- **Why:** The shell wrapper re-parses the command, so the quoted heredoc does not protect the content.
+- **Where:** Any agent session in this repo (Windows, Git Bash).
+- **Learned:** 2026-11-30.

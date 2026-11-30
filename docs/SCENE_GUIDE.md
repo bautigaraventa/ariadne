@@ -141,6 +141,7 @@ Combine updates with `all(a, b, c)`.
 - `frames/SlackFrame`: a Slack-like client with a DM to the agent app (`slack` look).
 - `Onboarding`: `ChecklistPanel` (progress plus "Fully set up"), `ChecklistCard`, `FiledCards`, `InstructionsCard`, `StatusTable`. In chat, use the cards `checklist`, `filed`, `instructions`, `status-table`, and `kb-answer` with `flaggable: true` for a "flag as wrong/outdated" control.
 - `Kb`: `TopicSteps` (a topic's steps), `KbSource` (doc path, owner, last reviewed) and `KbAnswer`. In chat, use the card `{ kind: 'kb-answer', topicId }`.
+- `KbDocument`: a knowledge-base document (front-matter header and content), assembled from the topics, requests, human steps and checklist that cite it; it can show one revision as a diff. Cards `stale-reminder` and `gap-report`.
 - `Themed`: give part of a scene another look (e.g. webmail, then a Service Desk console). It falls back to neutral like scene themes do.
 - The day clock (`DayBand`) is drawn by the shell above every scene. Set
   `showDayIndicator: false` on a scene to hide it (e.g. a title card).
@@ -165,11 +166,15 @@ Read it through `src/data/selectors.ts` and never copy values into a scene.
 | `FILED_TIME`, request `timeFiled` / `reminder` / `escalation.time` | when the agent files everything on Day 1, reminds the approver and escalates (Day 2) |
 | `HUMAN_STEPS` | steps that still need a human: form, where, what to write, approver, typical wait |
 | `OUT_OF_SCOPE` | a question the knowledge base does not cover, with the contact to name |
+| `DEMO_TODAY`, `REVIEW_REMINDER_DAYS` | the demo's "today" (Day 3) for review-age maths, and the 90-day review rule |
+| `KB_REVISIONS` | owner edits to a document (one fact changed, new review date). Answers carry the revisions in force when they were given (`kb-answer` `revisionIds`) |
+| `KNOWLEDGE_GAPS` | this week's unanswered questions with their owners (includes `OUT_OF_SCOPE.question`) |
+| `ARTEMIS` | the fictional Artemis listing and neighbouring assets |
 | `SERVICE_DESK_CALL` | the call shown in the Service Desk assist moment (fake ID, caller, analyst, topic) |
 
 Selectors: `statusAt(request, day, time?)` / `statusesAt(day, time?)` (the status at a moment: not filed before its filing time, escalated from its escalation time; this is what `setClock` uses), `getHumanStep`, `getPerson`, `getRequest`, `getApprover`, `getKbDoc`, `getManager`,
 `getVendorManager`, `getKbTopic`, `statusOn(request, day)`, `statusesOnDay(day)`,
-`milestonesReachedBy(day)`, `stuckRequests()`, `dateOfDay(day)`, `formatLongDate`, `formatDocDate`.
+`milestonesReachedBy(day)`, `stuckRequests()`, `dateOfDay(day)`, `formatLongDate`, `formatDocDate`, `topicSteps(topicId, revisionIds?)`, `docLastReviewed(docId, revisionIds?)`, `daysSince(iso)`, `staleDocs()`, `artemisAdoption()`.
 
 **Contact details:** every email address uses a reserved `.example` domain and every phone
 number is in the fictional 555-01xx range. A test enforces both across `src/` and `docs/`.
@@ -229,7 +234,7 @@ _Checked on 2026-11-30 against the "Hackathon" folder by `npm run check:screensh
 
 ## 6. Placeholders
 
-Built scenes: `before-day-one` (order 10) and `teams-days-1-3` (order 20). `placeholder-impact` still stands in for the Impact finale. Delete each
+Built scenes: `before-day-one` (order 10), `teams-days-1-3` (order 20) and `behind-the-scenes` (order 30). `placeholder-impact` still stands in for the Impact finale. Delete each
 folder when the real scene that replaces it lands. Suggested `order` values for the
 real scenes: Before day one `10`, Ariadne in Teams `20`, Behind the scenes `30`,
 Chiron vendor view `40`, Impact finale `50`.

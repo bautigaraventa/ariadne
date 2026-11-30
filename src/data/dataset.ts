@@ -8,6 +8,8 @@
  *
  * Request-system names stay generic on purpose, as in the pitch.
  */
+import { BRAND } from '../config/brand';
+
 
 /** 0 = before day one; 1..3 = onboarding days. */
 export type Day = 0 | 1 | 2 | 3;
@@ -273,7 +275,7 @@ export const KB_DOCUMENTS: KbDocument[] = [
   { id: 'kb-repos', path: 'access/code-repositories.md', topic: 'Request access to code repositories', ownerId: 'p-marcus', lastReviewed: '2026-11-15', appliesTo: ['engineers', 'QA'] },
   { id: 'kb-environments', path: 'access/environments.md', topic: 'Request access to test environments and test data', ownerId: 'p-marcus', lastReviewed: '2026-11-28', appliesTo: ['engineers', 'QA'] },
   { id: 'kb-devtools', path: 'software/developer-tools.md', topic: 'Install developer and testing tools', ownerId: 'p-marcus', lastReviewed: '2026-12-07', appliesTo: ['engineers', 'QA'] },
-  { id: 'kb-contacts', path: 'contacts-and-approvers.md', topic: 'Who approves what, and who to contact when stuck', ownerId: 'p-olivia', lastReviewed: '2026-12-10', appliesTo: ['all new hires', 'managers'] },
+  { id: 'kb-contacts', path: 'contacts-and-approvers.md', topic: 'Who approves what, and who to contact when stuck', ownerId: 'p-olivia', lastReviewed: '2026-09-30', appliesTo: ['all new hires', 'managers'] },
   { id: 'kb-team-pack', path: 'teams/rx-claims-portal.md', topic: 'Rx Claims Portal team pack', ownerId: 'p-daniel', lastReviewed: '2026-12-01', appliesTo: ['Rx Claims Portal team'] },
 ];
 
@@ -471,4 +473,81 @@ export const OUT_OF_SCOPE = {
   question: 'Can I expense a second monitor for working from home?',
   contactId: 'p-lucia',
   reason: 'Equipment and expenses for contractors are handled by their vendor, not by CVS onboarding.',
+};
+
+// ---------------------------------------------------------------------------
+// Behind the scenes: keeping the knowledge base fresh, and the Artemis listing.
+// ---------------------------------------------------------------------------
+
+/** The demo's "today" for review-age calculations: Day 3 (start date + 2). */
+export const DEMO_TODAY = '2027-01-13';
+export const REVIEW_REMINDER_DAYS = 90;
+
+/** An owner's edit to one document. Answers pass the revisions in force when they were given. */
+export interface KbRevision {
+  id: string;
+  docId: string;
+  editorId: string;
+  /** New last-reviewed date of the document. */
+  reviewedOn: string;
+  topicId: string;
+  stepIndex: number;
+  before: string;
+  after: string;
+  note: string;
+}
+
+export const KB_REVISIONS: KbRevision[] = [
+  {
+    id: 'rev-smoke-profile',
+    docId: 'kb-devtools',
+    editorId: 'p-marcus',
+    reviewedOn: DEMO_TODAY,
+    topicId: 'topic-run-ui-tests',
+    stepIndex: 2,
+    before: 'Run the smoke tests first; full regression runs only from the team pipeline.',
+    after: 'Run the smoke tests first with the new "qa-smoke" profile (about 4 minutes); full regression runs only from the team pipeline.',
+    note: 'Smoke tests moved to the "qa-smoke" profile',
+  },
+];
+
+/** Questions the agent could not answer this week, routed to the owner who should cover them. */
+export interface KnowledgeGap {
+  question: string;
+  timesAsked: number;
+  ownerId: string;
+  /** Suggested document to extend. */
+  docId: string;
+}
+
+export const KNOWLEDGE_GAPS: KnowledgeGap[] = [
+  { question: OUT_OF_SCOPE.question, timesAsked: 3, ownerId: 'p-olivia', docId: 'kb-contacts' },
+  { question: 'When is the QA test data refreshed?', timesAsked: 2, ownerId: 'p-marcus', docId: 'kb-environments' },
+  { question: 'Which team channel do I post release sign-offs in?', timesAsked: 1, ownerId: 'p-daniel', docId: 'kb-team-pack' },
+];
+
+/** Fictional Artemis catalog content. No real asset, id or URL. */
+export const ARTEMIS = {
+  listing: {
+    id: 'asset-d-ariadne',
+    name: 'ariadne-onboarding-agent',
+    displayName: BRAND.agentName,
+    type: 'Agent',
+    version: '1.0.0',
+    description:
+      'Onboarding agent in Teams and Slack: builds each new hire’s checklist, files and tracks their requests, and answers onboarding questions from the CVS-owned knowledge base.',
+    ownerTeam: 'IT Onboarding',
+    ownerId: 'p-olivia',
+    builtBy: 'Taller',
+    governance: ['PILOT', 'SECURITY REVIEWED'],
+    channels: ['Teams', 'Slack'],
+    listedOn: '2027-01-04',
+  },
+  others: [
+    { name: 'policy-qa-assistant', displayName: 'Policy Q&A Assistant', type: 'Agent', summary: 'Answers HR policy questions from the published policy library.' },
+    { name: 'incident-summary', displayName: 'Incident Summary', type: 'Skill', summary: 'Drafts a plain-language summary of an incident timeline.' },
+    { name: 'a11y-checker', displayName: 'Accessibility Checker', type: 'Skill', summary: 'Checks a web page against accessibility guidelines and lists fixes.' },
+    { name: 'data-dictionary-mcp', displayName: 'Data Dictionary', type: 'MCP Server', summary: 'Looks up field definitions in the enterprise data dictionary.' },
+    { name: 'release-notes-drafter', displayName: 'Release Notes Drafter', type: 'Prompt', summary: 'Turns merged change titles into release notes for stakeholders.' },
+  ],
 };
