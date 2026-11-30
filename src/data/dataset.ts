@@ -324,6 +324,7 @@ export const PITCH = {
   valuePerHireExpected: '$2,640',
   cvsWide1000Hours: '44,000',
   cvsWide1000Value: '$2.64M',
+  ftePeopleAt1000: '22',
   pilotDays: 60,
 } as const;
 
@@ -627,4 +628,40 @@ export const CHIRON_SHARING = {
   ],
   switchOff: 'CVS can switch this off at any time',
   approval: 'Requires CVS approval to share status outside CVS',
+};
+
+// ---------------------------------------------------------------------------
+// Impact finale: "today" (needs discovered one at a time) vs with the agent.
+// ---------------------------------------------------------------------------
+
+/** Business days a typical wait takes when requests are discovered one by one. */
+export const WAIT_DAYS: Record<string, number> = { 'Same day': 0.5, '1 day': 1, '1–2 days': 1.5 };
+
+/** The pitch's order of discovery today: repository/team access, then tools, then environments. */
+export const TODAY_STAGES: { id: string; label: string; requestIds: string[] }[] = [
+  { id: 'access', label: 'Repository and team access', requestIds: ['REQ-D-1001', 'REQ-D-1007', 'REQ-D-1008'] },
+  { id: 'tools', label: 'Tool installs', requestIds: ['REQ-D-1004', 'REQ-D-1005', 'REQ-D-1006'] },
+  { id: 'environments', label: 'Environment access', requestIds: ['REQ-D-1002', 'REQ-D-1003'] },
+];
+
+/** Where each pitch figure comes from (doc 01-cvs-pitch-ariadne), for speaker notes. */
+export const PITCH_SOURCES = {
+  blockedDays: 'Pitch, executive summary table and §5.1: 5–10 blocked days today, 1–3 expected',
+  perGroup: 'Pitch §5.1, observed baseline (Taller group of 15): 480–840 h recovered; $28,800–$50,400 at the $60/h example rate',
+  cvsScale: 'Pitch §5.2: 1,000 new hires a year, expected case, 44,000 h, about 22 full-time people; $2.64M at $60/h',
+  midpoint: "Pitch §5.1: today's midpoint is 7.5 blocked days",
+  pilot: 'Pitch §6, pilot proposal: 60 days; success criteria',
+  rate: 'Taller internal note: decide whether to keep the $60/h example figures next to [RATE]',
+};
+
+export const PILOT = {
+  days: 60,
+  scope: 'Phase 1 (guide and act) for one CVS area where Taller works, including request automation and the pre-start checklist',
+  users: "Taller's next group of new contractors, open to other vendors' new hires in the same area",
+  successCriteria: [
+    '4 or fewer blocked days on average (target: 1–3)',
+    'All standard requests submitted on day one',
+    'Self-service rate of 60% or more',
+    'Satisfaction of 4 out of 5 or higher',
+  ],
 };

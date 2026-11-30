@@ -128,7 +128,7 @@ describe('scene: behind the scenes', () => {
       expect(screen.getByTestId('stage').innerHTML, `back to ${i}`).toBe(snaps[i - 1]);
     }
     for (let i = 0; i < 5; i++) press('ArrowRight');
-    fireEvent.change(screen.getByLabelText(/jump to scene/i), { target: { value: 'placeholder-impact' } });
+    fireEvent.change(screen.getByLabelText(/jump to scene/i), { target: { value: 'impact-finale' } });
     fireEvent.change(screen.getByLabelText(/jump to scene/i), { target: { value: scene.id } });
     expect(screen.getByTestId('stage').innerHTML).toBe(snaps[0]);
     press('r');

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "summary": "Added the 10-step 'Impact finale' and removed the impact placeholder, completing the 5-scene, 51-step demo. Maria's 8 requests are drawn twice as Ariadne's thread through a labyrinth. 'Today' builds stage by stage, the requests one after another with dead ends, ending after 7.5 business days. 'With Ariadne' starts everything on Day 1, with each request ending on its dataset approval day, and a straight thread to 'Fully set up · Day 3'. A numbers panel then shows 5–10 → 1–3 blocked days, 480–840 h per 15 new hires, and about 44,000 h, about 22 full-time people, at 1,000 new hires, with dollars only as 'Example at $60/h' labels. It closes on the 60-day pilot and its four success criteria.",
+  "decisions": [
+    {
+      "decision": "Both timelines are computed from the dataset: 'With Ariadne' uses approvalDay (first day statusAt is done). 'Today' chains the same requests in TODAY_STAGES order, each lasting its typical wait via WAIT_DAYS",
+      "rationale": "The finale uses exactly the data the audience saw in Teams. The 'today' total comes out at 7.5 business days, the pitch's own midpoint of 5–10, and data edits move both timelines automatically",
+      "alternatives_considered": ["Hand-drawn bar positions per request"]
+    },
+    {
+      "decision": "Hours are the headline figures. Dollars appear only in small 'Example at $60/h' labels, and no [RATE] placeholder is shown on screen",
+      "rationale": "The work order puts hours first for the CVS audience. The internal note says Taller still has to decide whether to keep the example rate, so the speaker notes carry that reminder instead of the screen",
+      "alternatives_considered": ["Showing 'hours × [RATE]' next to each figure"]
+    },
+    {
+      "decision": "The day clock is hidden for this scene (showDayIndicator: false)",
+      "rationale": "Both timelines span many days at once, so a single 'Day N' clock would contradict them",
+      "alternatives_considered": ["Keeping the clock at Day 3"]
+    },
+    {
+      "decision": "The labyrinth is an original SVG: faint deterministic maze walls, the 'today' thread winding with dashed dead-end spurs at every hand-off, and the 'with Ariadne' thread straight",
+      "rationale": "Matches the requested metaphor without any external asset, renders identically every time, and works offline",
+      "alternatives_considered": ["A plain Gantt chart"]
+    },
+    {
+      "decision": "The pilot step shows the four success criteria named in the work order. The pitch's fifth item (knowledge base owned by a named CVS team) is mentioned in the speaker notes",
+      "rationale": "Acceptance criterion 4 asks for the four criteria, and the fifth is already shown in the 'Behind the scenes' scene",
+      "alternatives_considered": ["Listing all five items from the pitch's pilot table"]
+    }
+  ],
+  "changes": [
+    { "area": "src/data/dataset.ts", "what": "PITCH.ftePeopleAt1000 ('22'), WAIT_DAYS, TODAY_STAGES, PITCH_SOURCES, PILOT (60 days, scope, users, four success criteria)", "why": "Finale data and number sources" },
+    { "area": "src/data/selectors.ts", "what": "approvalDay, todayTimeline, ariadneTimeline (TimelineBar)", "why": "Both timelines from the dataset" },
+    { "area": "src/scenes/impact-finale/", "what": "scene.tsx (10 steps with notes and sources), Labyrinth.tsx (SVG timeline with maze, thread, dead ends, finish flag), impact.css, scene.test.tsx (6 tests)", "why": "The work order's scene" },
+    { "area": "src/scenes/placeholder-impact/", "what": "Deleted", "why": "Replaced by the real finale" },
+    { "area": "src/App.test.tsx, src/engine/engine.test.ts, src/scenes/before-day-one/scene.test.tsx, src/scenes/behind-the-scenes/scene.test.tsx", "what": "Jump targets and expected scene list now use real scenes instead of the deleted placeholder", "why": "Keep the existing tests meaningful" },
+    { "area": "docs/SCENE_GUIDE.md", "what": "Documented the finale data and selectors, and replaced the placeholders section with a table of the full script", "why": "The guide reflects the finished demo" },
+    { "area": "chiron-memory/", "what": "Recorded the derived-timelines decision and the hours-first / dollars-as-example convention", "why": "Project memory" }
+  ],
+  "acceptance_criteria": [
+    { "criterion": "The 'With Ariadne' timeline shows every request starting on Day 1 with end dates equal to the dataset's approval dates", "status": "met", "evidence": "Test at 'agent-parallel': 8 bars (all REQUESTS), each start = 0 (Day 1 morning) and end = approvalDay(request), which is the first day statusAt is 'done' and the day before is not. All end within Day 3. Screenshot imp-09." },
+    { "criterion": "The 'Today' timeline shows the same requests starting one after another, with a total length between 5 and 10 business days", "status": "met", "evidence": "Test at the last 'today' step: the same 8 request IDs, the first starting at 0 and each next starting at the previous end, total 7.5 business days (between 5 and 10), and the finish label shows it. A further test checks the bars build up stage by step (3 → 6 → 8)." },
+    { "criterion": "Every number shown matches the pitch exactly (5–10, 1–3, 480–840 h, 44,000 h, 22 people, and $28,800–$50,400 and $2.64M if dollars are shown)", "status": "met", "evidence": "Test at 'figure-scale' checks the exact strings 5–10, 1–3, 480–840 h, 15 new hires, 1,000 new hires, 44,000 h, 22 full-time people, 'Example at $60/h: $28,800–$50,400' and 'Example at $60/h: ≈ $2.64M', and that every dollar amount on screen sits inside an 'Example at $60/h' label. Values come from PITCH, which matches doc 01 §5.1–5.2." },
+    { "criterion": "The pilot step lists the four success criteria from the pitch", "status": "met", "evidence": "Test at 'pilot': exactly 4 items equal to the pitch wording (4 or fewer blocked days on average, target 1–3; all standard requests on day one; self-service 60% or more; satisfaction 4 out of 5 or higher), plus '60-day pilot'. Screenshot imp-10." },
+    { "criterion": "Pressing 'back' removes the last timeline element or number that appeared, and reset returns to the start of the demo", "status": "met", "evidence": "Test: forward through all 10 steps with snapshots, then each back equals the previous snapshot exactly. Reset from mid-scene lands on the first scene, step 1 (#/before-day-one/1). Full-demo browser run: 51 steps across 5 scenes, next at the end does nothing, jump and reset work, no outside calls, no errors." }
+  ],
+  "deviations": [
+    { "what": "The pitch's fifth pilot item (knowledge base owned by a named CVS team) is in the speaker notes, not on the pilot screen", "why": "The work order and its acceptance criteria ask for the four success criteria" },
+    { "what": "No [RATE] placeholder appears on screen. Dollars appear only as 'Example at $60/h'", "why": "The work order says dollars appear only as a labelled example; the open rate decision is flagged in the speaker notes" }
+  ],
+  "follow_ups": [
+    { "item": "Taller to decide whether to keep the $60/h example figures (internal note checklist). If removed, drop the 'Example at $60/h' labels", "kind": "open_item" },
+    { "item": "Record the video run-through and check pacing of the 51 steps against the pitch length", "kind": "open_item" },
+    { "item": "The 7.5-day 'today' total is a modelled sequence (typical waits in series), not observed data for Maria; the notes present it as the pitch's midpoint", "kind": "risk" }
+  ]
+}

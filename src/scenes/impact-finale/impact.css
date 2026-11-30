@@ -1,0 +1,232 @@
+.impact {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  padding: 34px 40px 24px;
+}
+.impact-head h1 {
+  margin: 0;
+  font-size: 44px;
+  letter-spacing: -1px;
+}
+.impact-head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 18px;
+}
+.impact-body {
+  flex: 1;
+  display: flex;
+  gap: 28px;
+  margin-top: 18px;
+  min-height: 0;
+}
+.impact-timelines {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.impact-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px 8px;
+}
+.impact-panel h2 {
+  margin: 0 0 4px;
+  font-size: 24px;
+}
+.impact-panel h2 span {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 10px;
+}
+.impact-panel.is-agent h2 {
+  color: var(--accent);
+}
+
+/* the labyrinth SVG */
+.lab-walls {
+  stroke: #efe9e9;
+  stroke-width: 3;
+  fill: none;
+  stroke-linecap: round;
+}
+.lab-grid {
+  stroke: #ece6e6;
+  stroke-dasharray: 3 4;
+}
+.lab-day {
+  font-size: 13px;
+  fill: #8a8383;
+  text-anchor: middle;
+}
+.lab-label {
+  font-size: 14px;
+  fill: #3b3636;
+  text-anchor: end;
+}
+.lab-row {
+  animation: msg-in 0.35s ease-out;
+}
+.lab-today .lab-bar {
+  fill: #e4dcdc;
+  stroke: #b9adad;
+}
+.lab-ariadne .lab-bar {
+  fill: #fde4e4;
+  stroke: #cc0000;
+}
+.lab-thread {
+  fill: none;
+  stroke: #cc0000;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lab-thread.is-winding {
+  stroke-dasharray: 2000;
+  animation: draw 1.2s ease-out;
+  opacity: 0.85;
+}
+.lab-thread.is-straight {
+  stroke-width: 5;
+  stroke-dasharray: 2000;
+  animation: draw 0.9s ease-out;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 2000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.lab-dead path {
+  fill: none;
+  stroke: #b9adad;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+.lab-dead text {
+  fill: #b9adad;
+  font-size: 16px;
+  font-weight: 700;
+}
+.lab-finish line {
+  stroke: #1a1a1a;
+  stroke-width: 2;
+}
+.lab-finish rect {
+  fill: #1a1a1a;
+}
+.lab-finish text {
+  fill: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.lab-ariadne .lab-finish line {
+  stroke: #cc0000;
+}
+.lab-ariadne .lab-finish rect {
+  fill: #cc0000;
+}
+
+/* numbers */
+.impact-numbers {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.impact-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: msg-in 0.35s ease-out;
+}
+.impact-tile span {
+  font-size: 17px;
+  color: var(--muted);
+}
+.impact-tile strong {
+  font-size: 46px;
+  letter-spacing: -1px;
+  color: var(--accent);
+  line-height: 1.1;
+}
+.impact-tile strong em {
+  font-style: normal;
+  color: var(--muted);
+  font-weight: 400;
+}
+.impact-tile b {
+  font-size: 19px;
+}
+.impact-tile small {
+  font-size: 14px;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+  margin-top: 4px;
+}
+
+/* pilot */
+.pilot {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 240px;
+  background: var(--bg);
+  animation: msg-in 0.35s ease-out;
+}
+.pilot > svg {
+  align-self: flex-start;
+}
+.pilot-tag {
+  margin-top: 30px;
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.pilot h1 {
+  font-size: 64px;
+  margin: 6px 0 10px;
+  letter-spacing: -1.5px;
+}
+.pilot p {
+  font-size: 22px;
+  margin: 0 0 6px;
+  color: #3b3636;
+}
+.pilot-users {
+  color: var(--muted) !important;
+}
+.pilot h2 {
+  font-size: 26px;
+  margin: 28px 0 10px;
+}
+.pilot-criteria {
+  font-size: 26px;
+  line-height: 1.7;
+  margin: 0;
+  padding-left: 34px;
+}
+.pilot-criteria li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+.pilot-close {
+  margin-top: 34px !important;
+  font-size: 30px !important;
+  font-weight: 700;
+  color: var(--accent) !important;
+}

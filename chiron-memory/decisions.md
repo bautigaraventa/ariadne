@@ -38,3 +38,9 @@ A choice made and the reasoning behind it — the path taken over the alternativ
 - **Side effect:** adding 4 new-hire people made the Artemis adoption counter read 5 of 5, because it counts new hires in the dataset.
 - **Where:** `src/data/dataset.ts` (`MILESTONES`, `WAVE`, `CHIRON_SHARING`), `src/data/selectors.ts` (`milestonesAt`, `blockedAt`), `src/scenes/chiron-vendor-view/`.
 - **Learned:** 2026-11-30, Chiron vendor view scene.
+
+## The "today" timeline is derived from the dataset, not hand-drawn
+- **What:** The finale's "today" timeline puts the same requests in sequence (`TODAY_STAGES` order), each lasting its typical wait mapped through `WAIT_DAYS` ('Same day' 0.5, '1 day' 1, '1–2 days' 1.5), for 7.5 business days in total, the pitch's midpoint. The "with the agent" timeline uses `approvalDay(request)` from the dataset clock.
+- **Why:** The finale must use the same new hire's data the audience saw in Teams, and stay inside the pitch's 5–10 days. Changing a request's typical wait or approval day moves both timelines automatically, and tests enforce the 5–10 range and the Day-1 starts.
+- **Where:** `src/data/dataset.ts`, `src/data/selectors.ts` (`todayTimeline`, `ariadneTimeline`, `approvalDay`), `src/scenes/impact-finale/`.
+- **Learned:** 2026-11-30, Impact finale scene.

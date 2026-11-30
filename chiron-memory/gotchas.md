@@ -31,3 +31,9 @@ A non-obvious pitfall or trap, learned the hard way.
 - **Why:** Seen in the Chiron scene's Day-3 step during the browser check.
 - **Where:** `src/scenes/chiron-vendor-view/scene.tsx` (day3 step). Applies to any scene that advances time after an answer.
 - **Learned:** 2026-11-30.
+
+## Timeline offsets: Day N ends at offset N, not N-1
+- **What:** In `TimelineBar` (finale), offsets are in business days from the morning of Day 1. Day 1 morning = 0, the end of Day N = N. A request approved on Day 2 has `end: 2` and is filed with `start: dayFiled - 1 = 0`. Mixing "day number" with "offset" shifts bars by one day.
+- **Why:** The "With Ariadne" bars must end exactly on the dataset approval day. The finish flag at offset 3 sits at the start of the Day 4 column, which reads as "end of Day 3".
+- **Where:** `src/data/selectors.ts` (`ariadneTimeline`, `todayTimeline`), `src/scenes/impact-finale/Labyrinth.tsx`.
+- **Learned:** 2026-11-30.

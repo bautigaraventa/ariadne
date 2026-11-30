@@ -171,12 +171,14 @@ Read it through `src/data/selectors.ts` and never copy values into a scene.
 | `KNOWLEDGE_GAPS` | this week's unanswered questions with their owners (includes `OUT_OF_SCOPE.question`) |
 | `MILESTONES` | onboarding milestones. Request-tied ones (`requestIds`, `rule`) are **derived** from request statuses, so they always match the Teams scene |
 | `WAVE`, `CHIRON_SHARING` | the Taller wave seen in the optional Chiron view (5 new hires: Maria plus 4 with explicit milestone days and blocks), and exactly what is shared (name or ID, milestone, date) |
+| `WAIT_DAYS`, `TODAY_STAGES` | the "today" comparison: requests discovered one after another, in the pitch's stage order, each taking its typical wait (7.5 business days in total) |
+| `PITCH_SOURCES`, `PILOT` | where each pitch figure comes from (for speaker notes), and the 60-day pilot with its four success criteria |
 | `ARTEMIS` | the fictional Artemis listing and neighbouring assets |
 | `SERVICE_DESK_CALL` | the call shown in the Service Desk assist moment (fake ID, caller, analyst, topic) |
 
 Selectors: `statusAt(request, day, time?)` / `statusesAt(day, time?)` (the status at a moment: not filed before its filing time, escalated from its escalation time; this is what `setClock` uses), `getHumanStep`, `getPerson`, `getRequest`, `getApprover`, `getKbDoc`, `getManager`,
 `getVendorManager`, `getKbTopic`, `statusOn(request, day)`, `statusesOnDay(day)`,
-`milestonesReachedBy(day)`, `stuckRequests()`, `dateOfDay(day)`, `formatLongDate`, `formatDocDate`, `topicSteps(topicId, revisionIds?)`, `docLastReviewed(docId, revisionIds?)`, `daysSince(iso)`, `staleDocs()`, `artemisAdoption()`, `milestonesAt(personId, day, time?)` (reached / pending / blocked + day), `blockedAt(day, time?)`.
+`milestonesReachedBy(day)`, `stuckRequests()`, `dateOfDay(day)`, `formatLongDate`, `formatDocDate`, `topicSteps(topicId, revisionIds?)`, `docLastReviewed(docId, revisionIds?)`, `daysSince(iso)`, `staleDocs()`, `artemisAdoption()`, `approvalDay(request)`, `todayTimeline()`, `ariadneTimeline()`, `milestonesAt(personId, day, time?)` (reached / pending / blocked + day), `blockedAt(day, time?)`.
 
 **Non-person chat senders:** `'agent'` (the onboarding agent, name from `BRAND`) and `'chiron'` (the Chiron agent, optional view). Both get the typing effect.
 
@@ -236,9 +238,14 @@ _Checked on 2026-11-30 against the "Hackathon" folder by `npm run check:screensh
 **Screens still lacking their screenshot:** none — every item has at least one file. Partial items are styled from what the file shows.
 <!-- screenshot-table:end -->
 
-## 6. Placeholders
+## 6. The script
 
-Built scenes: `before-day-one` (order 10), `teams-days-1-3` (order 20), `behind-the-scenes` (order 30) and `chiron-vendor-view` (order 40, optional add-on: it can be skipped with the jump control). `placeholder-impact` still stands in for the Impact finale. Delete each
-folder when the real scene that replaces it lands. Suggested `order` values for the
-real scenes: Before day one `10`, Ariadne in Teams `20`, Behind the scenes `30`,
-Chiron vendor view `40`, Impact finale `50`.
+| Order | Scene id | Steps | Look |
+|---|---|---|---|
+| 10 | `before-day-one` | 7 | webmail, then Service Desk console |
+| 20 | `teams-days-1-3` | 18 | Teams (manager view, one Slack step) |
+| 30 | `behind-the-scenes` | 9 | document site, Teams, Artemis |
+| 40 | `chiron-vendor-view` | 7 | optional add-on: Chiron (skip it with the jump control) |
+| 50 | `impact-finale` | 10 | CVS (day clock hidden) |
+
+To add a scene between two of these, pick an `order` in the gap (e.g. 25).

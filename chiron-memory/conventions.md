@@ -37,3 +37,9 @@ A rule the codebase follows — naming, patterns, and where things live.
 - **Why:** Proposal 2's promise to CVS is that only milestones leave CVS.
 - **Where:** `src/scenes/chiron-vendor-view/` and its test.
 - **Learned:** 2026-11-30.
+
+## Hours first; dollars only as "Example at $60/h"
+- **What:** On screen, impact figures are in hours (and full-time people). Dollar amounts appear only in small labels that read "Example at $60/h: …". No `[RATE]` placeholder is shown. Speaker notes point to `PITCH_SOURCES` for every number.
+- **Why:** The CVS audience cares about hours, and Taller hasn't decided whether to keep the $60/h example (internal note). A test checks that every dollar figure sits inside an "Example at $60/h" label.
+- **Where:** `src/scenes/impact-finale/scene.tsx`, `PITCH` and `PITCH_SOURCES` in `src/data/dataset.ts`.
+- **Learned:** 2026-11-30.

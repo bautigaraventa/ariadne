@@ -20,7 +20,7 @@ afterEach(() => {
 function openScene() {
   render(<App />);
   // Jump from another scene, like a presenter would.
-  fireEvent.change(screen.getByLabelText(/jump to scene/i), { target: { value: 'placeholder-impact' } });
+  fireEvent.change(screen.getByLabelText(/jump to scene/i), { target: { value: 'impact-finale' } });
   fireEvent.change(screen.getByLabelText(/jump to scene/i), { target: { value: 'before-day-one' } });
 }
 

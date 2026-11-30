@@ -4,6 +4,8 @@
  */
 import {
   DAYS,
+  TODAY_STAGES,
+  WAIT_DAYS,
   DAY_LABELS,
   WAVE,
   DEMO_TODAY,
@@ -230,4 +232,43 @@ export function blockedAt(day: Day, time?: string) {
       .filter((x) => x.state === 'blocked')
       .map((x) => ({ personId: w.personId, milestone: x.milestone, since: x.day! })),
   );
+}
+
+// ---------------------------------------------------------------------------
+// Impact finale timelines
+// ---------------------------------------------------------------------------
+
+/** First day a request is done (its approval day), from the dataset clock. */
+export function approvalDay(r: OnboardingRequest): Day {
+  const d = DAYS.find((day) => statusAt(r, day) === 'done');
+  if (d === undefined) throw new Error(`${r.id} is never done in Days 0–3`);
+  return d;
+}
+
+export interface TimelineBar {
+  requestId: string;
+  stageId: string;
+  /** Business-day offsets from the start of Day 1 (0 = Day 1 morning). */
+  start: number;
+  end: number;
+}
+
+/** Today: every request discovered after the previous one is solved. */
+export function todayTimeline(): TimelineBar[] {
+  let t = 0;
+  return TODAY_STAGES.flatMap((stage) =>
+    stage.requestIds.map((id) => {
+      const r = getRequest(id);
+      const dur = WAIT_DAYS[r.typicalWait];
+      if (dur === undefined) throw new Error(`No WAIT_DAYS for "${r.typicalWait}"`);
+      const bar = { requestId: id, stageId: stage.id, start: t, end: t + dur };
+      t += dur;
+      return bar;
+    }),
+  );
+}
+
+/** With the agent: everything filed on its filing day, done on its approval day. */
+export function ariadneTimeline(): TimelineBar[] {
+  return REQUESTS.map((r) => ({ requestId: r.id, stageId: 'all', start: r.dayFiled - 1, end: approvalDay(r) }));
 }

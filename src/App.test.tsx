@@ -93,11 +93,11 @@ describe('presented view', () => {
 
   it('jump opens a scene at its first step with its day and data', () => {
     render(<App />);
-    fireEvent.change(screen.getByLabelText(/jump to scene/i), { target: { value: 'placeholder-impact' } });
-    expect(document.querySelector('[data-scene]')?.getAttribute('data-scene')).toBe('placeholder-impact');
+    fireEvent.change(screen.getByLabelText(/jump to scene/i), { target: { value: 'behind-the-scenes' } });
+    expect(document.querySelector('[data-scene]')?.getAttribute('data-scene')).toBe('behind-the-scenes');
     expect(screen.getByTestId('day-label').textContent).toBe('Day 3');
-    expect(screen.queryByTestId('recovered')).toBeNull();
-    expect(window.location.hash).toBe('#/placeholder-impact/1');
+    expect(screen.queryByTestId('kb-document')).toBeNull();
+    expect(window.location.hash).toBe('#/behind-the-scenes/1');
   });
 
   it('changing an approver in the dataset changes it everywhere it is shown', () => {
