@@ -19,3 +19,9 @@ A rule the codebase follows — naming, patterns, and where things live.
 - **Why:** No real CVS email, phone or system name may appear in the demo.
 - **Where:** `CONTACTS` and `Person.email` in `src/data/dataset.ts`.
 - **Learned:** 2026-11-30.
+
+## Several chats in one scene: use message threads
+- **What:** Give messages a `thread` (`say(..., card, 'manager')`) and filter by thread in the view. Default thread is `main`. Switch the visible chat with `showView`.
+- **Why:** One linear message list keeps back/jump exact, while the new hire's Teams, the manager's Teams and Slack each show only their own conversation.
+- **Where:** `src/engine/types.ts` (`ChatMessage.thread`), `src/scenes/teams-days-1-3/scene.tsx`.
+- **Learned:** 2026-11-30.

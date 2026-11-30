@@ -63,7 +63,7 @@ export type RequestStatus =
 
 export const STATUS_LABELS: Record<RequestStatus, string> = {
   not_filed: 'Not filed',
-  submitted: 'Submitted',
+  submitted: 'Requested',
   in_review: 'Waiting for approval',
   stuck: 'Stuck',
   escalated: 'Escalated',
@@ -81,10 +81,18 @@ export interface OnboardingRequest {
   /** Typical wait as told by the knowledge base, e.g. "1–2 days". */
   typicalWait: string;
   dayFiled: Day;
-  /** End-of-day status for each day. */
+  /** Time on dayFiled when the agent files it (before that: 'not_filed'). */
+  timeFiled: string;
+  /**
+   * Status from the START of each day. Intra-day events (escalation) are
+   * applied by statusAt() from their time onward.
+   */
   statusByDay: Record<Day, RequestStatus>;
   /** Set when the request gets stuck and Ariadne escalates it. */
-  escalation?: { day: Day; reason: string; escalatedToId: string };
+  /** Reminder the agent sends to the approver when the typical wait has passed. */
+  reminder?: { day: Day; time: string };
+  /** Set when the request gets stuck and the agent escalates it (from `time` on that day). */
+  escalation?: { day: Day; time: string; reason: string; escalatedToId: string };
   /** Knowledge-base document that explains it. */
   kbDocId: string;
 }
@@ -139,6 +147,9 @@ export const NEW_HIRE: NewHire = {
 // One gets stuck on Day 2 and is escalated; Maria is fully set up on Day 3.
 // ---------------------------------------------------------------------------
 
+/** Day 1 time at which the agent files everything at once, after the new hire confirms. */
+export const FILED_TIME = '9:06 AM';
+
 const filedDay1 = (d2: RequestStatus, d3: RequestStatus): Record<Day, RequestStatus> => ({
   0: 'not_filed',
   1: 'submitted',
@@ -155,6 +166,7 @@ export const REQUESTS: OnboardingRequest[] = [
     approverId: 'p-grace',
     typicalWait: '1 day',
     dayFiled: 1,
+    timeFiled: FILED_TIME,
     statusByDay: filedDay1('done', 'done'),
     kbDocId: 'kb-repos',
   },
@@ -166,8 +178,11 @@ export const REQUESTS: OnboardingRequest[] = [
     approverId: 'p-owen',
     typicalWait: '1 day',
     dayFiled: 1,
-    statusByDay: filedDay1('escalated', 'done'),
+    timeFiled: FILED_TIME,
+    statusByDay: filedDay1('stuck', 'done'),
+    reminder: { day: 2, time: '9:30 AM' },
     escalation: {
+      time: '2:00 PM',
       day: 2,
       reason: 'No response from the approver after the typical wait',
       escalatedToId: 'p-henry',
@@ -182,6 +197,7 @@ export const REQUESTS: OnboardingRequest[] = [
     approverId: 'p-owen',
     typicalWait: '1–2 days',
     dayFiled: 1,
+    timeFiled: FILED_TIME,
     statusByDay: filedDay1('in_review', 'done'),
     kbDocId: 'kb-environments',
   },
@@ -193,6 +209,7 @@ export const REQUESTS: OnboardingRequest[] = [
     approverId: 'p-nadia',
     typicalWait: '1 day',
     dayFiled: 1,
+    timeFiled: FILED_TIME,
     statusByDay: filedDay1('done', 'done'),
     kbDocId: 'kb-devtools',
   },
@@ -204,6 +221,7 @@ export const REQUESTS: OnboardingRequest[] = [
     approverId: 'p-nadia',
     typicalWait: '1 day',
     dayFiled: 1,
+    timeFiled: FILED_TIME,
     statusByDay: filedDay1('done', 'done'),
     kbDocId: 'kb-devtools',
   },
@@ -215,6 +233,7 @@ export const REQUESTS: OnboardingRequest[] = [
     approverId: 'p-daniel',
     typicalWait: 'Same day',
     dayFiled: 1,
+    timeFiled: FILED_TIME,
     statusByDay: filedDay1('done', 'done'),
     kbDocId: 'kb-devtools',
   },
@@ -226,6 +245,7 @@ export const REQUESTS: OnboardingRequest[] = [
     approverId: 'p-ruth',
     typicalWait: '1 day',
     dayFiled: 1,
+    timeFiled: FILED_TIME,
     statusByDay: filedDay1('done', 'done'),
     kbDocId: 'kb-team-pack',
   },
@@ -237,6 +257,7 @@ export const REQUESTS: OnboardingRequest[] = [
     approverId: 'p-daniel',
     typicalWait: 'Same day',
     dayFiled: 1,
+    timeFiled: FILED_TIME,
     statusByDay: filedDay1('done', 'done'),
     kbDocId: 'kb-team-pack',
   },
@@ -341,6 +362,18 @@ export const KB_TOPICS: KbTopic[] = [
   },
 ];
 
+KB_TOPICS.push({
+  id: 'topic-run-ui-tests',
+  docId: 'kb-devtools',
+  problem: 'How do I run the UI test suite against the QA environment?',
+  steps: [
+    'Open the Rx Claims Portal test-suites repository in the IDE and install dependencies.',
+    'Copy the QA settings template to a local settings file; never commit it.',
+    'Run the smoke tests first; full regression runs only from the team pipeline.',
+    'Results post to the team channel; failing tests link to the defect tracker.',
+  ],
+});
+
 export interface ChecklistSection {
   id: string;
   title: string;
@@ -400,4 +433,42 @@ export const SERVICE_DESK_CALL = {
   analystId: 'p-jordan',
   topicId: 'topic-vm-mfa',
   day: 0 as Day,
+};
+
+// ---------------------------------------------------------------------------
+// Days 1–3 in Teams: a step that still needs a human, an out-of-scope question.
+// ---------------------------------------------------------------------------
+
+export interface HumanStep {
+  id: string;
+  title: string;
+  /** Request it unblocks. */
+  requestId: string;
+  form: string;
+  whereToFind: string;
+  whatToWrite: string;
+  approverId: string;
+  typicalWait: string;
+  docId: string;
+}
+
+export const HUMAN_STEPS: HumanStep[] = [
+  {
+    id: 'hs-data-ack',
+    title: 'Sign the test-data handling acknowledgement',
+    requestId: 'REQ-D-1003',
+    form: 'Test-data handling acknowledgement',
+    whereToFind: 'IT request portal → Forms → Data access',
+    whatToWrite: 'Purpose: "Read-only test data for QA on the Rx Claims Portal team." Duration: "Contract length."',
+    approverId: 'p-daniel',
+    typicalWait: 'Same day',
+    docId: 'kb-environments',
+  },
+];
+
+/** A question the knowledge base does not cover: the agent must say so and name a human. */
+export const OUT_OF_SCOPE = {
+  question: 'Can I expense a second monitor for working from home?',
+  contactId: 'p-lucia',
+  reason: 'Equipment and expenses for contractors are handled by their vendor, not by CVS onboarding.',
 };

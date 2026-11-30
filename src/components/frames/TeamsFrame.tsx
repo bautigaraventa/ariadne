@@ -22,6 +22,7 @@ export function TeamsFrame({
   const manager = getManager();
   const chats = [
     { id: 'agent', name: BRAND.agentName, active: true },
+    { id: NEW_HIRE.id, name: NEW_HIRE.name },
     { id: manager.id, name: manager.name },
     { id: 'team', name: `${NEW_HIRE.team} team`, group: true },
     { id: 'welcome', name: 'New colleagues welcome sessions', group: true },

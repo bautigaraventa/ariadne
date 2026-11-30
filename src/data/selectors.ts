@@ -4,6 +4,7 @@
  */
 import {
   DAY_LABELS,
+  HUMAN_STEPS,
   KB_DOCUMENTS,
   KB_TOPICS,
   MILESTONES,
@@ -43,7 +44,36 @@ export const getVendorManager = (): Person => getPerson(NEW_HIRE.vendorManagerId
 /** End-of-day status of a request on a given day. */
 export const statusOn = (r: OnboardingRequest, day: Day): RequestStatus => r.statusByDay[day];
 
-/** Map of request id -> status for a day: the usual starting point for scene state. */
+/** "9:06 AM" -> minutes since midnight. */
+export function toMinutes(time: string): number {
+  const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(time.trim());
+  if (!m) throw new Error(`Bad time "${time}" (expected e.g. "9:06 AM")`);
+  return ((Number(m[1]) % 12) + (m[3].toUpperCase() === 'PM' ? 12 : 0)) * 60 + Number(m[2]);
+}
+
+/**
+ * Status of a request at a moment (day + optional time of day), straight from
+ * the dataset: not filed before its filing time, escalated from its escalation
+ * time, otherwise the status for that day. Without a time: end of that day.
+ */
+export function statusAt(r: OnboardingRequest, day: Day, time?: string): RequestStatus {
+  const t = time === undefined ? 24 * 60 : toMinutes(time);
+  if (day < r.dayFiled || (day === r.dayFiled && t < toMinutes(r.timeFiled))) return 'not_filed';
+  if (r.escalation && day === r.escalation.day && t >= toMinutes(r.escalation.time)) return 'escalated';
+  return r.statusByDay[day];
+}
+
+export function statusesAt(day: Day, time?: string): Record<string, RequestStatus> {
+  return Object.fromEntries(REQUESTS.map((r) => [r.id, statusAt(r, day, time)]));
+}
+
+export function getHumanStep(id: string) {
+  const h = HUMAN_STEPS.find((x) => x.id === id);
+  if (!h) throw new Error(`Unknown human step id "${id}" in dataset`);
+  return h;
+}
+
+/** Map of request id -> status at the START of a day (dataset statusByDay). */
 export function statusesOnDay(day: Day): Record<string, RequestStatus> {
   return Object.fromEntries(REQUESTS.map((r) => [r.id, statusOn(r, day)]));
 }

@@ -26,6 +26,9 @@ export function KbSource({ docId, compact = false }: { docId: string; compact?: 
         📄
       </span>
       <div>
+        <div className="kb-source-title" data-testid="kb-source-title">
+          {d.topic}
+        </div>
         <div className="kb-source-path">onboarding-knowledge/{d.path}</div>
         <div className="kb-source-meta">
           <span data-testid="kb-source-owner">Owner: {owner.name}, {owner.title}</span>
@@ -37,13 +40,22 @@ export function KbSource({ docId, compact = false }: { docId: string; compact?: 
 }
 
 /** Chat card: the agent's step-by-step answer plus its cited source. */
-export function KbAnswer({ topicId }: { topicId: string }) {
+export function KbAnswer({ topicId, flaggable = false }: { topicId: string; flaggable?: boolean }) {
   const t = getKbTopic(topicId);
+  const owner = getPerson(getKbDoc(t.docId).ownerId);
   return (
     <div className="kb-answer" data-testid="kb-answer">
       <div className="kb-answer-problem">{t.problem}</div>
       <TopicSteps topicId={t.id} />
       <KbSource docId={t.docId} compact />
+      {flaggable && (
+        <div className="kb-flag">
+          <span className="kb-flag-button" role="button" data-testid="kb-flag">
+            ⚑ Flag as wrong or outdated
+          </span>
+          <span>One click notifies the owner, {owner.name}.</span>
+        </div>
+      )}
     </div>
   );
 }

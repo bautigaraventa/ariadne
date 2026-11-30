@@ -9,6 +9,8 @@ export interface ChatMessage {
   text: string;
   /** Optional card rendered under the text (e.g. a request list). */
   card?: ChatCard;
+  /** Conversation it belongs to, for scenes with several chats (default: 'main'). */
+  thread?: string;
 }
 
 export type ChatCard =
@@ -16,7 +18,15 @@ export type ChatCard =
   | { kind: 'actions'; title: string; actions: string[] }
   | { kind: 'note'; title: string; body: string }
   /** Step-by-step answer from a knowledge-base topic, with its cited source. */
-  | { kind: 'kb-answer'; topicId: string };
+  | { kind: 'kb-answer'; topicId: string; flaggable?: boolean }
+  /** Requests grouped by type (access, software, environment, IT), with live status. */
+  | { kind: 'checklist'; title: string; requestIds: string[] }
+  /** One card per filed request: ID, system, approver, typical wait, filing time, live status. */
+  | { kind: 'filed'; title: string; requestIds: string[] }
+  /** Exact instructions for a step that still needs a human (dataset HUMAN_STEPS). */
+  | { kind: 'instructions'; stepId: string }
+  /** Compact table of requests with their live status (manager view, Slack). */
+  | { kind: 'status-table'; title: string; requestIds: string[] };
 
 /**
  * Everything a step can change. The engine never mutates it: each step

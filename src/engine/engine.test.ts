@@ -70,13 +70,13 @@ describe('engine', () => {
   it('setDay moves the clock and the dataset statuses together', () => {
     const s = setDay(2)(initialState(0));
     expect(s.day).toBe(2);
-    expect(s.requestStatuses['REQ-D-1002']).toBe('escalated');
+    expect(s.requestStatuses['REQ-D-1002']).toBe('stuck'); // escalated only from its escalation time
   });
 });
 
 describe('real script', () => {
   it('has the scenes, ordered', () => {
-    expect(SCENES.map((s) => s.id)).toEqual(['before-day-one', 'placeholder-day-one', 'placeholder-impact']);
+    expect(SCENES.map((s) => s.id)).toEqual(['before-day-one', 'teams-days-1-3', 'placeholder-impact']);
   });
 
   it('5 × next then 5 × back restores the starting state exactly', () => {

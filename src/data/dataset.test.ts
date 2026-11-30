@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { KB_DOCUMENTS, MILESTONES, NEW_HIRE, PEOPLE, REQUESTS } from './dataset';
-import { getApprover, getKbDoc, getPerson, statusesOnDay } from './selectors';
+import { getApprover, getKbDoc, getPerson, statusAt, statusesOnDay, toMinutes } from './selectors';
 // @ts-expect-error plain JS helper shared with the build check
 import { scanDir } from '../../scripts/denylist.mjs';
 
@@ -40,7 +40,10 @@ describe('shared dataset — consistency with the pitch story', () => {
     const escalated = REQUESTS.filter((r) => r.escalation);
     expect(escalated.length).toBeGreaterThanOrEqual(1);
     for (const r of escalated) {
-      expect(r.statusByDay[r.escalation!.day]).toBe('escalated');
+      const { day, time } = r.escalation!;
+      expect(r.statusByDay[day]).toBe('stuck');
+      expect(statusAt(r, day, time)).toBe('escalated');
+      expect(toMinutes(r.reminder!.time)).toBeLessThan(toMinutes(time));
       expect(() => getPerson(r.escalation!.escalatedToId)).not.toThrow();
     }
   });

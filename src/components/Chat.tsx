@@ -3,6 +3,7 @@ import type { RequestStatus } from '../data/dataset';
 import type { ChatCard, ChatMessage } from '../engine/types';
 import { Avatar, displayName } from './Avatar';
 import { KbAnswer } from './Kb';
+import { ChecklistCard, FiledCards, InstructionsCard, StatusTable } from './Onboarding';
 import { RequestList } from './RequestList';
 
 export const TYPING_MS = 900;
@@ -98,7 +99,11 @@ function Card({ card, statuses }: { card: ChatCard; statuses: Record<string, Req
         </div>
       )}
       {card.kind === 'note' && <p className="chat-card-note">{card.body}</p>}
-      {card.kind === 'kb-answer' && <KbAnswer topicId={card.topicId} />}
+      {card.kind === 'kb-answer' && <KbAnswer topicId={card.topicId} flaggable={card.flaggable} />}
+      {card.kind === 'checklist' && <ChecklistCard requestIds={card.requestIds} statuses={statuses} />}
+      {card.kind === 'filed' && <FiledCards requestIds={card.requestIds} statuses={statuses} />}
+      {card.kind === 'instructions' && <InstructionsCard stepId={card.stepId} />}
+      {card.kind === 'status-table' && <StatusTable requestIds={card.requestIds} statuses={statuses} />}
     </div>
   );
 }

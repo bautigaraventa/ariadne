@@ -124,9 +124,9 @@ That's all. No change to the shell, the registry or the controls.
 | Field | Meaning | Helpers (`src/engine/helpers.ts`) |
 |---|---|---|
 | `day` | 0 = Before day one, 1–3 = Day 1–3; drives the day clock | `setDay(day, time?)`: also moves every request to its dataset status for that day |
-| `time` | optional time under the day, e.g. `'9:06 AM'` | `setTime(t)` |
+| `time` | optional time under the day, e.g. `'9:06 AM'` | `setClock(day, time)`: **preferred**, moves day + time and recomputes every request status from the dataset for that moment · `setTime(t)` |
 | `view` | your scene's sub-screen name, for scenes that switch screens | `showView('inbox')` |
-| `messages` | chat messages (`from` = person id or `'agent'`, optional `card`) | `say(id, from, text, card?)` |
+| `messages` | chat messages (`from` = person id or `'agent'`, optional `card`, optional `thread` for scenes with several chats) | `say(id, from, text, card?, thread?)` |
 | `requestStatuses` | request id → status | `setStatuses({...})`, `setAllStatuses(s)` |
 | `extra` | anything else your scene needs (open panels, highlights…); keep it serialisable | `setExtra({...})` |
 
@@ -137,7 +137,9 @@ Combine updates with `all(a, b, c)`.
 - `ChatThread`: chat with typing effect and cards (`requests`, `actions`, `note`).
 - `RequestList`: request table; approver, system and wait are always resolved from the dataset.
 - `StatusChip`, `Avatar` (initials, no photos), `AgentMark` (the agent's logo), `CvsLogo`.
-- `frames/TeamsFrame`: a Teams-like client (rail, chat list, 1:1 chat, side panel).
+- `frames/TeamsFrame`: a Teams-like client (rail, chat list, 1:1 chat, side panel); `viewerId` switches whose Teams it is (e.g. the manager).
+- `frames/SlackFrame`: a Slack-like client with a DM to the agent app (`slack` look).
+- `Onboarding`: `ChecklistPanel` (progress plus "Fully set up"), `ChecklistCard`, `FiledCards`, `InstructionsCard`, `StatusTable`. In chat, use the cards `checklist`, `filed`, `instructions`, `status-table`, and `kb-answer` with `flaggable: true` for a "flag as wrong/outdated" control.
 - `Kb`: `TopicSteps` (a topic's steps), `KbSource` (doc path, owner, last reviewed) and `KbAnswer`. In chat, use the card `{ kind: 'kb-answer', topicId }`.
 - `Themed`: give part of a scene another look (e.g. webmail, then a Service Desk console). It falls back to neutral like scene themes do.
 - The day clock (`DayBand`) is drawn by the shell above every scene. Set
@@ -160,18 +162,21 @@ Read it through `src/data/selectors.ts` and never copy values into a scene.
 | `CONTACTS` | onboarding sender, Service Desk phone (fictional 555-01xx), generic console name |
 | `KB_TOPICS` | troubleshooting answers (problem + steps + source doc). **Write steps once here**; every screen renders them with `TopicSteps` / the `kb-answer` card, so checklist and agent never contradict each other |
 | `PRESTART_CHECKLIST` | the pre-start checklist sections, with inline topic references |
+| `FILED_TIME`, request `timeFiled` / `reminder` / `escalation.time` | when the agent files everything on Day 1, reminds the approver and escalates (Day 2) |
+| `HUMAN_STEPS` | steps that still need a human: form, where, what to write, approver, typical wait |
+| `OUT_OF_SCOPE` | a question the knowledge base does not cover, with the contact to name |
 | `SERVICE_DESK_CALL` | the call shown in the Service Desk assist moment (fake ID, caller, analyst, topic) |
 
-Selectors: `getPerson`, `getRequest`, `getApprover`, `getKbDoc`, `getManager`,
+Selectors: `statusAt(request, day, time?)` / `statusesAt(day, time?)` (the status at a moment: not filed before its filing time, escalated from its escalation time; this is what `setClock` uses), `getHumanStep`, `getPerson`, `getRequest`, `getApprover`, `getKbDoc`, `getManager`,
 `getVendorManager`, `getKbTopic`, `statusOn(request, day)`, `statusesOnDay(day)`,
 `milestonesReachedBy(day)`, `stuckRequests()`, `dateOfDay(day)`, `formatLongDate`, `formatDocDate`.
 
 **Contact details:** every email address uses a reserved `.example` domain and every phone
 number is in the fictional 555-01xx range. A test enforces both across `src/` and `docs/`.
 
-**The story the data tells:** all 8 standard requests are filed on Day 1. On Day 2,
-6 are done, one is waiting for approval, and the test-environment request is stuck,
-so it is escalated. On Day 3 everything is done and Maria is fully set up. Change an
+**The story the data tells:** all 8 standard requests are filed on Day 1 at 9:06 AM, after
+Maria confirms. On Day 2, 6 are done, one is waiting for approval, and the test-environment
+request is stuck: reminder at 9:30 AM, escalation at 2:00 PM. On Day 3 everything is done and Maria is fully set up. Change an
 approver (or anything else) in `dataset.ts` and every screen follows. A test keeps
 the story consistent.
 
@@ -224,7 +229,7 @@ _Checked on 2026-11-30 against the "Hackathon" folder by `npm run check:screensh
 
 ## 6. Placeholders
 
-Built scenes: `before-day-one` (order 10). `placeholder-day-one` and `placeholder-impact` prove the shell end to end. Delete each
+Built scenes: `before-day-one` (order 10) and `teams-days-1-3` (order 20). `placeholder-impact` still stands in for the Impact finale. Delete each
 folder when the real scene that replaces it lands. Suggested `order` values for the
 real scenes: Before day one `10`, Ariadne in Teams `20`, Behind the scenes `30`,
 Chiron vendor view `40`, Impact finale `50`.

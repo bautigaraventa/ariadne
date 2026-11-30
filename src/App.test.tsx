@@ -47,7 +47,7 @@ describe('presented view', () => {
   });
 
   it('shows a typing indicator before an agent message, then the text', () => {
-    window.history.replaceState(null, '', '/#/placeholder-day-one/1');
+    window.history.replaceState(null, '', '/#/teams-days-1-3/1');
     render(<App />);
     press('ArrowRight'); // agent greets
     expect(screen.getByTestId('typing')).toBeTruthy();
@@ -60,13 +60,14 @@ describe('presented view', () => {
   });
 
   it('clicking on fast never leaves an earlier message stuck on "typing…"', () => {
-    window.history.replaceState(null, '', '/#/placeholder-day-one/1');
+    window.history.replaceState(null, '', '/#/teams-days-1-3/1');
     render(<App />);
     press('ArrowRight'); // agent greets (typing)
     press('ArrowRight'); // Maria answers before the delay ends
     expect(screen.queryAllByTestId('typing')).toHaveLength(0);
     press('ArrowRight'); // agent checklist (typing)
-    press('ArrowRight');
+    press('ArrowRight'); // agent summary (typing)
+    press('ArrowRight'); // Maria confirms
     press('ArrowRight'); // agent "filed" (typing)
     expect(screen.queryAllByTestId('typing')).toHaveLength(1);
   });
@@ -100,14 +101,14 @@ describe('presented view', () => {
   });
 
   it('changing an approver in the dataset changes it everywhere it is shown', () => {
-    const r = REQUESTS.find((x) => x.escalation)!; // shown in the side panel AND the chat card
+    const r = REQUESTS.find((x) => x.escalation)!; // shown on its filed card
     const original = r.approverId;
     try {
       r.approverId = 'p-ruth';
-      window.history.replaceState(null, '', '/#/placeholder-day-one/7');
+      window.history.replaceState(null, '', '/#/teams-days-1-3/7');
       render(<App />);
       const cells = screen.getAllByTestId(`approver-${r.id}`);
-      expect(cells.length).toBe(2);
+      expect(cells.length).toBeGreaterThanOrEqual(1);
       for (const c of cells) expect(c.textContent).toBe('Ruth Adeyemi');
     } finally {
       r.approverId = original;

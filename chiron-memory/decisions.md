@@ -13,3 +13,9 @@ A choice made and the reasoning behind it — the path taken over the alternativ
 - **Why:** The day indicator and the jump list work per scene, and "Before day one" had to be a single jumpable scene with one day label. `Themed` keeps the neutral fallback for each product's look.
 - **Where:** `src/scenes/before-day-one/scene.tsx` (views `inbox` → `email` → `desk`), `src/components/Themed.tsx`.
 - **Learned:** 2026-11-30, Before day one scene.
+
+## Request statuses come from the dataset clock, never set by hand in a scene
+- **What:** Scenes move time with `setClock(day, time)`, which sets every status to `statusesAt(day, time)`. A request is `not_filed` before its `timeFiled`, then has its `statusByDay[day]` (the status from the START of that day), and is `escalated` from `escalation.time` on its escalation day. The stuck request is `stuck` on Day 2 morning, not `escalated`.
+- **Why:** The scenes, the manager view, Slack and the later Chiron view must agree at every step. A test checks every Teams step against `statusesAt`, so a scene can't drift from the data.
+- **Where:** `src/data/selectors.ts` (`statusAt`, `toMinutes`), `src/engine/helpers.ts` (`setClock`), `src/scenes/teams-days-1-3/`.
+- **Learned:** 2026-11-30, Teams days 1–3 scene. This replaced end-of-day-only statuses, which could not show "reminder, then escalation" within Day 2.

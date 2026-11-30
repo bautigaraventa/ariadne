@@ -1,0 +1,7 @@
+/* Scene-specific tweaks: the Teams thread is wide enough for 4 filed cards per row. */
+.teams-thread .chat-msg-body {
+  max-width: 980px;
+}
+.teams-side .ob-panel {
+  animation: msg-in 0.3s ease-out;
+}

@@ -3,7 +3,7 @@
  * Compose them:  apply: all(setDay(2, '9:00 AM'), say('m5', 'agent', 'Morning!'))
  */
 import type { Day, RequestStatus } from '../data/dataset';
-import { statusesOnDay } from '../data/selectors';
+import { statusesAt, statusesOnDay } from '../data/selectors';
 import type { ChatCard, ChatMessage, DemoState } from './types';
 
 type Update = (s: DemoState) => DemoState;
@@ -28,13 +28,22 @@ export const all =
 
 /** Append a chat message. `from` = dataset person id or 'agent'. */
 export const say =
-  (id: string, from: ChatMessage['from'], text: string, card?: ChatCard): Update =>
-  (s) => ({ ...s, messages: [...s.messages, { id, from, text, card }] });
+  (id: string, from: ChatMessage['from'], text: string, card?: ChatCard, thread?: string): Update =>
+  (s) => ({ ...s, messages: [...s.messages, thread ? { id, from, text, card, thread } : { id, from, text, card }] });
 
 /** Move the day clock. Also moves every request to its dataset status for that day. */
 export const setDay =
   (day: Day, time?: string): Update =>
   (s) => ({ ...s, day, time, requestStatuses: statusesOnDay(day) });
+
+/**
+ * Move the clock (day + time) and recompute EVERY request status from the
+ * dataset for that moment (filing time, escalation time…). Prefer this over
+ * setStatuses: what is on screen then always matches the dataset.
+ */
+export const setClock =
+  (day: Day, time: string): Update =>
+  (s) => ({ ...s, day, time, requestStatuses: statusesAt(day, time) });
 
 /** Move only the time-of-day hint. */
 export const setTime =

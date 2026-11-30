@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "summary": "Added the 18-step 'Ariadne in Teams, days 1–3' scene and removed the Day-one placeholder it replaces. On Day 1 Ariadne asks the team and role, shows the personalised checklist, summarises what it will file, and files all 8 requests at once after Maria confirms, with exact instructions for the one step still needing her. On Day 2 it reminds and then escalates the stuck request, answers a how-to question with a cited source and a flag button, says 'I don't know' to an out-of-scope question and names who to ask, answers the manager with a status table, and shows the same status in Slack. On Day 3 Maria is fully set up. Every status on screen is now computed from the dataset clock.",
+  "decisions": [
+    {
+      "decision": "Statuses are derived from the dataset by day and time (statusAt/statusesAt, used by setClock) instead of being set by each step",
+      "rationale": "Guarantees that every screen (Maria's checklist, filed cards, manager table, Slack) matches the dataset at every step, and allows 'reminder at 9:30, escalation at 2:00 PM' within Day 2",
+      "alternatives_considered": ["Keep end-of-day statuses and override them per step with setStatuses"]
+    },
+    {
+      "decision": "Message threads (main / manager / slack) in one message list, with showView switching which chat is visible",
+      "rationale": "Keeps the engine's exact back/jump, since everything is still one linear state, while each window shows only its own conversation",
+      "alternatives_considered": ["Separate scenes for the manager moment and the Slack moment"]
+    },
+    {
+      "decision": "The 'submitted' status label became 'Requested'",
+      "rationale": "The work order asks the checklist to show filed requests as 'requested'. The label lives in the dataset, so every screen follows",
+      "alternatives_considered": ["A new status value next to 'submitted'"]
+    },
+    {
+      "decision": "The human step is a data-handling acknowledgement form that unblocks the test-data request, rather than a request the agent could not file",
+      "rationale": "All standard requests must still be filed by the agent on Day 1 (acceptance criteria 1–2), and the pitch says the agent gives exact instructions for steps that still need a human",
+      "alternatives_considered": ["Leaving one request to be filed manually via a pre-filled link"]
+    },
+    {
+      "decision": "Deleted the placeholder-day-one scene",
+      "rationale": "This scene replaces it, as the shell guide planned. The impact placeholder stays until the finale work order",
+      "alternatives_considered": ["Keeping both in the script"]
+    }
+  ],
+  "changes": [
+    { "area": "src/data/dataset.ts", "what": "FILED_TIME and request timeFiled; reminder and escalation times on the stuck request, whose Day-2 status is now 'stuck' (escalated from 2:00 PM); 'submitted' label is 'Requested'; new KB topic (UI test suite), HUMAN_STEPS, OUT_OF_SCOPE", "why": "Data for the scene, and statuses that change within a day" },
+    { "area": "src/data/selectors.ts", "what": "toMinutes, statusAt, statusesAt, getHumanStep", "why": "Status at any moment, straight from the dataset" },
+    { "area": "src/engine/helpers.ts, src/engine/types.ts", "what": "setClock(day, time); optional ChatMessage.thread; say(…, thread); new card kinds checklist, filed, instructions, status-table; kb-answer gets flaggable", "why": "Building blocks for this and later scenes" },
+    { "area": "src/components/Onboarding.tsx, src/components/Chat.tsx, src/components/Kb.tsx", "what": "ChecklistCard, FiledCards (ID, system, approver, typical wait, filed time, live status), InstructionsCard, ChecklistPanel (progress, Fully set up), StatusTable. KbSource shows the document title; KbAnswer has an optional 'Flag as wrong or outdated' control", "why": "Show the agent acting, not just chatting" },
+    { "area": "src/components/frames/SlackFrame.tsx, src/components/frames/TeamsFrame.tsx", "what": "New Slack-like frame with a DM to the agent app. The Teams chat list now includes the new hire, so the manager's Teams shows her", "why": "Slack moment and manager moment" },
+    { "area": "src/scenes/teams-days-1-3/", "what": "scene.tsx (18 steps with notes), teams.css, scene.test.tsx (10 tests, one per acceptance criterion)", "why": "The work order's scene" },
+    { "area": "src/scenes/placeholder-day-one/", "what": "Deleted", "why": "Replaced by the real scene" },
+    { "area": "src/styles.css", "what": "Styles for the onboarding blocks, the flag control and the Slack frame", "why": "Visual design" },
+    { "area": "src/App.test.tsx, src/engine/engine.test.ts, src/data/dataset.test.ts", "what": "Repointed tests from the deleted placeholder to the new scene. The escalation test now checks 'stuck' at the start of the day and 'escalated' from the escalation time, with the reminder earlier", "why": "Keep the existing guarantees after the data-model change" },
+    { "area": "docs/SCENE_GUIDE.md, chiron-memory/", "what": "Documented setClock/statusAt, threads, new cards, frames and dataset parts. Recorded the clock-derived-status decision and the threads convention", "why": "For the remaining scene work orders" }
+  ],
+  "acceptance_criteria": [
+    { "criterion": "Before the confirmation step, no request card shows as filed; after it, every standard request from the dataset shows as filed with a Day 1 timestamp", "status": "met", "evidence": "Test: every status is 'not_filed' for steps 1–6 (through 'confirm'). At 'filed', each card is 'Requested' and shows 'Day 1 · 9:06 AM'. Screenshot teams-07." },
+    { "criterion": "The number of filed request cards equals the number of standard requests for that role in the shared dataset", "status": "met", "evidence": "Test: 8 filed cards whose IDs equal the dataset REQUESTS IDs, each showing its system, approver and typical wait from the dataset." },
+    { "criterion": "As the day indicator moves from Day 1 to Day 3, each request's status matches the dataset's status for that day", "status": "met", "evidence": "Test: at all 18 steps, requestStatuses equals statusesAt(day, time) from the dataset, and the day goes 1 → 2 → 3. Screenshots show Day 2 at 6/8 done with one stuck and one pending, and Day 3 at 8/8." },
+    { "criterion": "The stuck request shows a reminder and then an escalation message naming the escalation contact from the dataset", "status": "met", "evidence": "Test: at 'day2' the message shows 'Reminder sent to Owen Mitchell', the status is 'stuck' and there is no escalation yet. At 'escalate' the message names Henry Walsh (the dataset's escalatedToId) and the status is 'escalated'." },
+    { "criterion": "The cited answer shows a document title, owner and last reviewed date that exist in the dataset's knowledge base", "status": "met", "evidence": "Test: the kb-answer's title matches a KB_DOCUMENTS topic, and its owner name and formatted last-reviewed date equal that document's. The flag control is present. Screenshot teams-11." },
+    { "criterion": "The out-of-scope question gets an 'I don't know' answer with a named contact, and no invented instructions", "status": "met", "evidence": "Test: the message contains \"I don't know\" and names Lucía Ferrer (OUT_OF_SCOPE.contactId), with no list or card." },
+    { "criterion": "The manager's status view lists the same requests and statuses as the new hire's chat at that same step", "status": "met", "evidence": "Test: the manager's table lists all 8 IDs with statuses equal to the state at that step, and equal to Maria's checklist panel as last shown. Statuses come from the same dataset moment." },
+    { "criterion": "The Slack-style step shows the same request statuses as the Teams view at that point", "status": "met", "evidence": "Test: the Slack table equals the state at the Slack step and the manager's Teams view just before it. The Slack look is applied, and there is exactly one Slack step. Screenshot teams-17." },
+    { "criterion": "On the last step the checklist is fully complete and the day indicator reads Day 3 or earlier", "status": "met", "evidence": "Test and browser run: the last step reads Day 3, the panel shows 'Fully set up' and 8/8 done, and every status is done. Screenshot teams-18." },
+    { "criterion": "Pressing 'back' from any step restores the previous chat and statuses exactly", "status": "met", "evidence": "Test: forward through all 18 steps taking a stage-HTML snapshot at each, then back step by step. Each back equals the previous snapshot exactly." }
+  ],
+  "deviations": [
+    { "what": "The stuck request's Day 2 status in the dataset changed from 'escalated' to 'stuck'; it becomes 'escalated' from 2:00 PM via escalation.time", "why": "Needed to show a reminder and then an escalation within Day 2 while staying true to the dataset" },
+    { "what": "The manager moment is shown in the manager's own Teams window, not in Maria's chat", "why": "The work order says the manager asks Ariadne in the Teams chat. A manager has their own 1:1 with the agent, which also makes 'one place for every request' clear" }
+  ],
+  "follow_ups": [
+    { "item": "The Chiron vendor-view scene should use setClock/statusesAt and MILESTONES so its milestones line up with this scene", "kind": "open_item" },
+    { "item": "Message texts that interpolate dataset values (e.g. counts) are built when the module loads; they follow dataset edits after a rebuild, not live", "kind": "risk" },
+    { "item": "The Slack look is based on a channel screenshot, not an app DM (screenshot item 4 is partial)", "kind": "risk" }
+  ]
+}

@@ -13,3 +13,9 @@ A non-obvious pitfall or trap, learned the hard way.
 - **Why:** Adding `before-day-one` (order 10) moved the start and broke tests that assumed the Day-one placeholder came first.
 - **Where:** `src/App.test.tsx`, `src/engine/engine.test.ts`.
 - **Learned:** 2026-11-30.
+
+## Two elements carry data-theme when a scene uses Themed
+- **What:** The scene root (`SceneRenderer`) and every `Themed` wrapper both set `data-theme`. `querySelector('[data-theme]')` returns the scene's own look, not the inner product's. Select `.themed` to check a `Themed` part, such as the Slack window.
+- **Why:** A test checking the Slack look got 'teams' from the outer scene root.
+- **Where:** `src/components/SceneRenderer.tsx`, `src/components/Themed.tsx`, `src/scenes/teams-days-1-3/scene.test.tsx`.
+- **Learned:** 2026-11-30.
