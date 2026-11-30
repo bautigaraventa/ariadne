@@ -138,6 +138,8 @@ Combine updates with `all(a, b, c)`.
 - `RequestList`: request table; approver, system and wait are always resolved from the dataset.
 - `StatusChip`, `Avatar` (initials, no photos), `AgentMark` (the agent's logo), `CvsLogo`.
 - `frames/TeamsFrame`: a Teams-like client (rail, chat list, 1:1 chat, side panel).
+- `Kb`: `TopicSteps` (a topic's steps), `KbSource` (doc path, owner, last reviewed) and `KbAnswer`. In chat, use the card `{ kind: 'kb-answer', topicId }`.
+- `Themed`: give part of a scene another look (e.g. webmail, then a Service Desk console). It falls back to neutral like scene themes do.
 - The day clock (`DayBand`) is drawn by the shell above every scene. Set
   `showDayIndicator: false` on a scene to hide it (e.g. a title card).
 
@@ -155,10 +157,17 @@ Read it through `src/data/selectors.ts` and never copy values into a scene.
 | `MILESTONES` | onboarding milestones by day (the only data the Chiron view would receive) |
 | `PITCH` | figures from the pitch for notes and the finale |
 | `DAY_LABELS`, `STATUS_LABELS`, `REQUEST_SYSTEMS` | display labels |
+| `CONTACTS` | onboarding sender, Service Desk phone (fictional 555-01xx), generic console name |
+| `KB_TOPICS` | troubleshooting answers (problem + steps + source doc). **Write steps once here**; every screen renders them with `TopicSteps` / the `kb-answer` card, so checklist and agent never contradict each other |
+| `PRESTART_CHECKLIST` | the pre-start checklist sections, with inline topic references |
+| `SERVICE_DESK_CALL` | the call shown in the Service Desk assist moment (fake ID, caller, analyst, topic) |
 
 Selectors: `getPerson`, `getRequest`, `getApprover`, `getKbDoc`, `getManager`,
-`getVendorManager`, `statusOn(request, day)`, `statusesOnDay(day)`,
-`milestonesReachedBy(day)`, `stuckRequests()`, `dateOfDay(day)`.
+`getVendorManager`, `getKbTopic`, `statusOn(request, day)`, `statusesOnDay(day)`,
+`milestonesReachedBy(day)`, `stuckRequests()`, `dateOfDay(day)`, `formatLongDate`, `formatDocDate`.
+
+**Contact details:** every email address uses a reserved `.example` domain and every phone
+number is in the fictional 555-01xx range. A test enforces both across `src/` and `docs/`.
 
 **The story the data tells:** all 8 standard requests are filed on Day 1. On Day 2,
 6 are done, one is waiting for approval, and the test-environment request is stuck,
@@ -215,7 +224,7 @@ _Checked on 2026-11-30 against the "Hackathon" folder by `npm run check:screensh
 
 ## 6. Placeholders
 
-`placeholder-day-one` and `placeholder-impact` prove the shell end to end. Delete each
+Built scenes: `before-day-one` (order 10). `placeholder-day-one` and `placeholder-impact` prove the shell end to end. Delete each
 folder when the real scene that replaces it lands. Suggested `order` values for the
 real scenes: Before day one `10`, Ariadne in Teams `20`, Behind the scenes `30`,
 Chiron vendor view `40`, Impact finale `50`.

@@ -5,12 +5,14 @@
 import {
   DAY_LABELS,
   KB_DOCUMENTS,
+  KB_TOPICS,
   MILESTONES,
   NEW_HIRE,
   PEOPLE,
   REQUESTS,
   type Day,
   type KbDocument,
+  type KbTopic,
   type OnboardingRequest,
   type Person,
   type RequestStatus,
@@ -61,3 +63,17 @@ export function dateOfDay(day: Day): Date {
 
 export const formatShortDate = (d: Date) =>
   d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+export function getKbTopic(id: string): KbTopic {
+  const t = KB_TOPICS.find((x) => x.id === id);
+  if (!t) throw new Error(`Unknown knowledge-base topic id "${id}" in dataset`);
+  return t;
+}
+
+/** "Mon, Jan 11, 2027" style date for a YYYY-MM-DD string. */
+export const formatLongDate = (iso: string) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+
+/** "Nov 15, 2026" for a YYYY-MM-DD string. */
+export const formatDocDate = (iso: string) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });

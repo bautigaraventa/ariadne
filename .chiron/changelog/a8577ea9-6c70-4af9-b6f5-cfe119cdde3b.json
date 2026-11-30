@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "summary": "Added the 'Before day one' scene as the first scene of the demo, built on the shell. It runs 7 steps at 'Before day one': Maria's webmail inbox, the pre-start checklist email (To Maria, Cc her vendor manager, with VM, MFA, what-to-have-ready and Service Desk sections and a cited CVS-owned knowledge-base source), then a Service Desk console where the analyst asks Ariadne in a side panel and gets step-by-step instructions with source, owner and review date, and the call is resolved. The checklist and the answer render the same dataset topic, so they cannot contradict each other.",
+  "decisions": [
+    {
+      "decision": "Troubleshooting steps are stored once in the dataset (KB_TOPICS) and rendered by both the email checklist and the agent's answer",
+      "rationale": "Makes 'same instruction, no contradiction' true by construction, matching the pitch's 'both come from one source', and lets a test compare them directly",
+      "alternatives_considered": ["Separate texts for the email and the answer, checked by review"]
+    },
+    {
+      "decision": "One scene with two sub-views (state.view 'inbox'/'email' → 'desk') and a Themed wrapper for the Service Desk look",
+      "rationale": "The work order requires 'Before day one' for the whole scene and a single scene in the jump list. Themed keeps the per-product look and the neutral fallback for the second product",
+      "alternatives_considered": ["Two separate scenes (pre-start email, Service Desk assist)"]
+    },
+    {
+      "decision": "Generic webmail ('Mail') and 'Service Desk console' styled after screenshots 2 and 5, with no webmail brand or real portal name, and a redrawn CVS logo",
+      "rationale": "Screenshots are style reference only. No real Service Desk system name may appear",
+      "alternatives_considered": ["Reproducing the exact webmail and portal branding"]
+    },
+    {
+      "decision": "Fictional contact details: reserved .example email domains and 555-01xx phone numbers, enforced by a repo-wide test",
+      "rationale": "These ranges are reserved, so they can never be real CVS addresses or numbers",
+      "alternatives_considered": ["Omitting addresses and phone numbers entirely"]
+    },
+    {
+      "decision": "The scene takes order 10, so it becomes the first scene and the reset target",
+      "rationale": "It is the start of the pitch story (the order the shell guide suggests)",
+      "alternatives_considered": ["Keeping the Day-one placeholder first until all scenes exist"]
+    }
+  ],
+  "changes": [
+    { "area": "src/data/dataset.ts", "what": "Added Person.email (fictional), a Service Desk analyst (Jordan Ellis), CONTACTS (sender, fictional Service Desk phone, generic console name), KB_TOPICS (MFA prompt and first-login troubleshooting), PRESTART_CHECKLIST (4 sections, new-hire ID) and SERVICE_DESK_CALL", "why": "All scene content comes from the shared dataset" },
+    { "area": "src/data/selectors.ts", "what": "getKbTopic, formatLongDate, formatDocDate", "why": "Read the new dataset parts" },
+    { "area": "src/components/Kb.tsx, src/components/Chat.tsx, src/engine/types.ts", "what": "TopicSteps, KbSource and KbAnswer components, plus a new 'kb-answer' chat card kind (additive)", "why": "Step-by-step answers with cited source, reusable by the Teams and Slack scenes" },
+    { "area": "src/components/Themed.tsx", "what": "Wrapper that applies a look to part of a scene, with neutral fallback", "why": "One scene showing webmail and then a Service Desk console" },
+    { "area": "src/scenes/before-day-one/", "what": "scene.tsx (7 steps with speaker notes), MailView.tsx (inbox and pre-start email), ServiceDeskView.tsx (call, ticket, agent side panel), before-day-one.css, scene.test.tsx (8 tests)", "why": "The work order's scene" },
+    { "area": "src/styles.css", "what": "Styles for knowledge-base steps and source citations", "why": "Shared look of answers and citations" },
+    { "area": "src/data/dataset.test.ts, package.json, tsconfig.json", "what": "Tests that every email uses .example, every phone number is 555-01xx, and no real Service Desk tool is named. Added @types/node for the file scan", "why": "Acceptance criterion 7" },
+    { "area": "src/App.test.tsx, src/engine/engine.test.ts", "what": "Tests that assumed the Day-one placeholder was first now set the hash explicitly, and the expected scene list includes before-day-one", "why": "The new scene is now first in the script" },
+    { "area": "docs/SCENE_GUIDE.md", "what": "Documented CONTACTS, KB_TOPICS, PRESTART_CHECKLIST, SERVICE_DESK_CALL, the Kb components and Themed, and listed the built scene", "why": "So the remaining scene work orders can reuse them" },
+    { "area": "chiron-memory/", "what": "Recorded the one-source troubleshooting convention, the fictional-contacts convention, and the START/reset gotcha", "why": "Project memory" }
+  ],
+  "acceptance_criteria": [
+    { "criterion": "Jumping to this scene shows the inbox with the day indicator at 'Before day one'", "status": "met", "evidence": "scene.test.tsx jumps from the Impact placeholder to the scene: inbox visible, no email open, day label 'Before day one'. Browser screenshot bdo-1 confirms it." },
+    { "criterion": "Clicking 'next' opens the pre-start email, and its items match the pre-start topic in the shared dataset", "status": "met", "evidence": "Test compares each rendered section heading and item list with PRESTART_CHECKLIST, and checks the source document is pre-start-checklist.md. Screenshot bdo-2/3." },
+    { "criterion": "The email shows the new hire as recipient and the vendor manager in copy, using the dataset names", "status": "met", "evidence": "Test checks To = 'Maria Sosa <maria.sosa@taller.example>' and Cc = 'Lucía Ferrer <lucia.ferrer@taller.example>', both built from the dataset." },
+    { "criterion": "The Service Desk step shows the agent's question and Ariadne's answer with a cited source document, its owner and its last reviewed date", "status": "met", "evidence": "Test finds the analyst's message and the kb-answer card containing the doc path, the owner (Olivia Grant) and the formatted last-reviewed date. Screenshot bdo-7." },
+    { "criterion": "The Service Desk answer and the email checklist give the same instruction for the same problem (e.g. MFA reset), with no contradiction", "status": "met", "evidence": "Both render KB_TOPICS 'topic-vm-mfa'. The test extracts the MFA steps from the email and from the answer and asserts they are equal to each other and to the dataset." },
+    { "criterion": "Pressing 'back' through the scene returns to the empty inbox state with no leftover content", "status": "met", "evidence": "Test (6 next, 6 back) compares stage HTML with the start and checks no email or assist panel remains. Browser run: going back from the next scene to the start gives identical HTML." },
+    { "criterion": "No real CVS email address, phone number or Service Desk system name appears", "status": "met", "evidence": "New tests over src/, docs/, index.html and README: every email ends in .example, every phone number is 555-01xx, and no known Service Desk product names. The hashed denylist scan (which includes the real portal name and helpdesk number from the screenshots) passes on the repo and dist/." }
+  ],
+  "deviations": [
+    { "what": "The inbox shows two other fictional emails besides the pre-start email, and 'empty inbox state' is read as 'inbox with no email opened'", "why": "An inbox containing only one email looks staged. All three emails come from dataset people and contacts" },
+    { "what": "The Service Desk console is a generic, CVS-styled agent screen based on the self-service ticket view in screenshot 5", "why": "The screenshot set has no Service Desk agent screen (item 5 is partial)" }
+  ],
+  "follow_ups": [
+    { "item": "Reuse the 'kb-answer' card and KB_TOPICS for the 'answers with sources' moments in the Teams/Slack scene", "kind": "open_item" },
+    { "item": "If the team provides a real Service Desk agent screenshot, restyle ServiceDeskView against it", "kind": "open_item" },
+    { "item": "The visual match to screenshots 2 and 5 was checked only by me, from rendered screenshots", "kind": "risk" }
+  ]
+}

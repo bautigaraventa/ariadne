@@ -20,7 +20,7 @@ export const DAY_LABELS: Record<Day, string> = {
   3: 'Day 3',
 };
 
-export type PersonRole = 'new-hire' | 'manager' | 'vendor-manager' | 'approver' | 'kb-owner';
+export type PersonRole = 'new-hire' | 'manager' | 'vendor-manager' | 'approver' | 'kb-owner' | 'service-desk';
 
 export interface Person {
   id: string;
@@ -30,6 +30,8 @@ export interface Person {
   role: PersonRole;
   /** Initials for avatars. */
   initials: string;
+  /** Fictional address on a reserved .example domain (never a real one). */
+  email?: string;
 }
 
 export interface NewHire extends Person {
@@ -110,15 +112,16 @@ export interface Milestone {
 // ---------------------------------------------------------------------------
 
 export const PEOPLE: Person[] = [
-  { id: 'p-maria', name: 'Maria Sosa', title: 'QA Engineer', org: 'Taller (contractor)', role: 'new-hire', initials: 'MS' },
-  { id: 'p-daniel', name: 'Daniel Brooks', title: 'Engineering Manager, Rx Claims Portal', org: 'CVS Health', role: 'manager', initials: 'DB' },
-  { id: 'p-lucia', name: 'Lucía Ferrer', title: 'Vendor Manager', org: 'Taller', role: 'vendor-manager', initials: 'LF' },
+  { id: 'p-maria', name: 'Maria Sosa', title: 'QA Engineer', org: 'Taller (contractor)', role: 'new-hire', initials: 'MS', email: 'maria.sosa@taller.example' },
+  { id: 'p-daniel', name: 'Daniel Brooks', title: 'Engineering Manager, Rx Claims Portal', org: 'CVS Health', role: 'manager', initials: 'DB', email: 'daniel.brooks@cvs-health.example' },
+  { id: 'p-lucia', name: 'Lucía Ferrer', title: 'Vendor Manager', org: 'Taller', role: 'vendor-manager', initials: 'LF', email: 'lucia.ferrer@taller.example' },
   { id: 'p-grace', name: 'Grace Holloway', title: 'Repository Owner, Rx Claims Portal', org: 'CVS Health', role: 'approver', initials: 'GH' },
   { id: 'p-owen', name: 'Owen Mitchell', title: 'Test Environments Lead', org: 'CVS Health', role: 'approver', initials: 'OM' },
   { id: 'p-nadia', name: 'Nadia Clarke', title: 'Endpoint Software Approver', org: 'CVS Health', role: 'approver', initials: 'NC' },
   { id: 'p-ruth', name: 'Ruth Adeyemi', title: 'Quality Tools Admin', org: 'CVS Health', role: 'approver', initials: 'RA' },
   { id: 'p-henry', name: 'Henry Walsh', title: 'Environments Platform Manager', org: 'CVS Health', role: 'approver', initials: 'HW' },
   { id: 'p-olivia', name: 'Olivia Grant', title: 'Onboarding Knowledge Owner, IT Onboarding', org: 'CVS Health', role: 'kb-owner', initials: 'OG' },
+  { id: 'p-jordan', name: 'Jordan Ellis', title: 'Service Desk Analyst', org: 'CVS Health', role: 'service-desk', initials: 'JE' },
   { id: 'p-marcus', name: 'Marcus Reed', title: 'Knowledge Owner, Developer Enablement', org: 'CVS Health', role: 'kb-owner', initials: 'MR' },
 ];
 
@@ -288,3 +291,113 @@ export const PITCH = {
   cvsWide1000Value: '$2.64M',
   pilotDays: 60,
 } as const;
+
+// ---------------------------------------------------------------------------
+// Before day one: contact points, pre-start checklist, troubleshooting topics.
+// The checklist and Ariadne's answers render the SAME topic steps, so they can
+// never contradict each other (pitch: "both come from one source").
+// ---------------------------------------------------------------------------
+
+export const CONTACTS = {
+  /** Sender of the pre-start checklist (fictional, reserved .example domain). */
+  onboardingSender: { name: `Onboarding at CVS Health`, email: 'onboarding@cvs-health.example' },
+  /** Fictional number in the reserved 555-01xx range. */
+  serviceDeskPhone: '1-800-555-0142',
+  serviceDeskHours: '24/7',
+  /** Generic name: no real Service Desk tool is named anywhere. */
+  serviceDeskConsole: 'Service Desk console',
+} as const;
+
+export interface KbTopic {
+  id: string;
+  /** Knowledge-base document the answer comes from. */
+  docId: string;
+  /** The problem, as a new hire or an analyst would describe it. */
+  problem: string;
+  steps: string[];
+}
+
+export const KB_TOPICS: KbTopic[] = [
+  {
+    id: 'topic-vm-mfa',
+    docId: 'kb-prestart',
+    problem: "Can't log in to the virtual machine: the MFA prompt doesn't arrive",
+    steps: [
+      'Check the phone is online and the authenticator app is open, then select "Send again" once.',
+      'If no prompt arrives within 2 minutes, use the 6-digit code shown in the authenticator app instead.',
+      'If there is still no code (new or reset phone), the Service Desk re-registers MFA after verifying identity with the new-hire ID and the start date.',
+      'Sign in again with the network ID from the welcome email and approve the new prompt.',
+    ],
+  },
+  {
+    id: 'topic-vm-first-login',
+    docId: 'kb-vm',
+    problem: 'Virtual machine shows "No desktops available" on first login',
+    steps: [
+      'Wait 15 minutes after the first password change: the desktop is assigned on first sign-in.',
+      'Sign out of the remote-desktop app completely and sign in again.',
+      'If it persists, call the Service Desk and give the new-hire ID and the error text.',
+    ],
+  },
+];
+
+export interface ChecklistSection {
+  id: string;
+  title: string;
+  items: string[];
+  /** Topics whose steps are shown inline under this section. */
+  topicIds?: string[];
+}
+
+export const PRESTART_CHECKLIST: { docId: string; newHireId: string; sections: ChecklistSection[] } = {
+  docId: 'kb-prestart',
+  newHireId: 'NH-D-30417',
+  sections: [
+    {
+      id: 'vm',
+      title: 'Get your virtual machine working',
+      items: [
+        'Install the remote-desktop app from the link in your welcome email.',
+        'Sign in with your network ID and the temporary password, then change the password.',
+        'Open the virtual machine once before Monday to check it starts.',
+      ],
+      topicIds: ['topic-vm-first-login'],
+    },
+    {
+      id: 'mfa',
+      title: 'Credentials and MFA',
+      items: [
+        'Register the authenticator app on your phone with the QR code from the welcome email.',
+        'Keep the phone with you on day one: every VM sign-in asks for approval.',
+      ],
+      topicIds: ['topic-vm-mfa'],
+    },
+    {
+      id: 'ready',
+      title: 'What to have ready',
+      items: [
+        'Your new-hire ID and start date.',
+        'A phone with the authenticator app.',
+        'Your team and role, so the agent can build your checklist on day one.',
+      ],
+    },
+    {
+      id: 'service-desk',
+      title: 'If something fails: what to tell the Service Desk',
+      items: [
+        "Say you are a new hire, give your start date, and say you can't sign in to your virtual machine.",
+        'Give your new-hire ID and the exact error message.',
+        'Mention the step of this checklist where it failed.',
+      ],
+    },
+  ],
+};
+
+/** A call logged in the Service Desk console during the assist moment (fake ID). */
+export const SERVICE_DESK_CALL = {
+  id: 'CALL-D-2041',
+  callerId: 'p-maria',
+  analystId: 'p-jordan',
+  topicId: 'topic-vm-mfa',
+  day: 0 as Day,
+};

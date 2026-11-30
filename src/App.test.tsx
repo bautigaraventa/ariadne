@@ -47,6 +47,7 @@ describe('presented view', () => {
   });
 
   it('shows a typing indicator before an agent message, then the text', () => {
+    window.history.replaceState(null, '', '/#/placeholder-day-one/1');
     render(<App />);
     press('ArrowRight'); // agent greets
     expect(screen.getByTestId('typing')).toBeTruthy();
@@ -59,6 +60,7 @@ describe('presented view', () => {
   });
 
   it('clicking on fast never leaves an earlier message stuck on "typing…"', () => {
+    window.history.replaceState(null, '', '/#/placeholder-day-one/1');
     render(<App />);
     press('ArrowRight'); // agent greets (typing)
     press('ArrowRight'); // Maria answers before the delay ends
@@ -72,7 +74,7 @@ describe('presented view', () => {
   it('never renders speaker notes on the presented screen', () => {
     render(<App />);
     const all = SCENES.flatMap((s) => s.steps.map((st) => st.notes.talkingPoint));
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 18; i++) {
       act(() => void vi.runAllTimers());
       const text = document.body.textContent ?? '';
       for (const note of all) expect(text).not.toContain(note);

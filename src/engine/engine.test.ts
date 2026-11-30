@@ -75,8 +75,8 @@ describe('engine', () => {
 });
 
 describe('real script', () => {
-  it('has the placeholder scenes, ordered', () => {
-    expect(SCENES.map((s) => s.id)).toEqual(['placeholder-day-one', 'placeholder-impact']);
+  it('has the scenes, ordered', () => {
+    expect(SCENES.map((s) => s.id)).toEqual(['before-day-one', 'placeholder-day-one', 'placeholder-impact']);
   });
 
   it('5 × next then 5 × back restores the starting state exactly', () => {

@@ -7,3 +7,9 @@ A non-obvious pitfall or trap, learned the hard way.
 - **Why:** The timeout is cancelled by the effect cleanup on re-render.
 - **Where:** `src/components/Chat.tsx`; regression test in `src/App.test.tsx`.
 - **Learned:** 2026-11-30, found by fast-clicking in a headless browser.
+
+## The first scene in the script defines START and reset
+- **What:** Reset and a URL with no hash open the lowest-`order` scene. Tests that assume a specific first scene must set the hash (e.g. `#/placeholder-day-one/1`) instead of relying on START.
+- **Why:** Adding `before-day-one` (order 10) moved the start and broke tests that assumed the Day-one placeholder came first.
+- **Where:** `src/App.test.tsx`, `src/engine/engine.test.ts`.
+- **Learned:** 2026-11-30.

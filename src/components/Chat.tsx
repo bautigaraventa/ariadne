@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { RequestStatus } from '../data/dataset';
 import type { ChatCard, ChatMessage } from '../engine/types';
 import { Avatar, displayName } from './Avatar';
+import { KbAnswer } from './Kb';
 import { RequestList } from './RequestList';
 
 export const TYPING_MS = 900;
@@ -85,7 +86,7 @@ function ChatMessageView({
 function Card({ card, statuses }: { card: ChatCard; statuses: Record<string, RequestStatus> }) {
   return (
     <div className="chat-card">
-      <div className="chat-card-title">{card.title}</div>
+      {'title' in card && <div className="chat-card-title">{card.title}</div>}
       {card.kind === 'requests' && <RequestList requestIds={card.requestIds} statuses={statuses} compact />}
       {card.kind === 'actions' && (
         <div className="chat-card-actions">
@@ -97,6 +98,7 @@ function Card({ card, statuses }: { card: ChatCard; statuses: Record<string, Req
         </div>
       )}
       {card.kind === 'note' && <p className="chat-card-note">{card.body}</p>}
+      {card.kind === 'kb-answer' && <KbAnswer topicId={card.topicId} />}
     </div>
   );
 }

@@ -14,7 +14,9 @@ export interface ChatMessage {
 export type ChatCard =
   | { kind: 'requests'; title: string; requestIds: string[] }
   | { kind: 'actions'; title: string; actions: string[] }
-  | { kind: 'note'; title: string; body: string };
+  | { kind: 'note'; title: string; body: string }
+  /** Step-by-step answer from a knowledge-base topic, with its cited source. */
+  | { kind: 'kb-answer'; topicId: string };
 
 /**
  * Everything a step can change. The engine never mutates it: each step

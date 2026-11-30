@@ -558,3 +558,42 @@ select {
   border-top: 1px solid #333;
   padding-top: 16px;
 }
+
+/* ---------- knowledge-base answers and sources ---------- */
+.themed {
+  height: 100%;
+}
+.kb-steps {
+  margin: 6px 0 10px;
+  padding-left: 22px;
+  line-height: 1.45;
+}
+.kb-steps li {
+  margin: 4px 0;
+}
+.kb-answer-problem {
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.kb-source {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.kb-source-path {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+.kb-source-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--muted);
+  margin-top: 2px;
+}

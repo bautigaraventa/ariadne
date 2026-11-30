@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { KB_DOCUMENTS, MILESTONES, NEW_HIRE, PEOPLE, REQUESTS } from './dataset';
 import { getApprover, getKbDoc, getPerson, statusesOnDay } from './selectors';
@@ -59,5 +61,33 @@ describe('shared dataset — consistency with the pitch story', () => {
 describe('no identifiers copied from the reference screenshots', () => {
   it('the repository contains none of the denylisted names, ticket numbers or system ids', () => {
     expect(scanDir('.', ['node_modules', '.git', 'denylist.sha256.json', 'reference-screenshots'])).toEqual([]);
+  });
+});
+
+describe('contact details are fictional', () => {
+  const files = (dir: string): string[] =>
+    readdirSync(dir).flatMap((n) => {
+      const p = join(dir, n);
+      return statSync(p).isDirectory() ? files(p) : /\.(tsx?|css|md|html|json)$/.test(n) ? [p] : [];
+    });
+  const text = ['src', 'docs', 'index.html', 'README.md']
+    .flatMap((p) => (statSync(p).isDirectory() ? files(p) : [p]))
+    .map((f) => [f, readFileSync(f, 'utf8')] as const);
+
+  it('every email address uses a reserved .example domain', () => {
+    for (const [f, t] of text)
+      for (const m of t.matchAll(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g)) expect(m[0], f).toMatch(/\.example$/);
+  });
+
+  it('every phone number is in the reserved fictional 555-01xx range', () => {
+    for (const [f, t] of text)
+      for (const m of t.matchAll(/\b(?:1-)?\d{3}-(\d{3})-(\d{4})\b/g)) {
+        expect(m[1], `${f}: ${m[0]}`).toBe('555');
+        expect(m[2], `${f}: ${m[0]}`).toMatch(/^01\d\d$/);
+      }
+  });
+
+  it('no real Service Desk tool or portal is named', () => {
+    for (const [f, t] of text.filter(([f]) => !/\.test\./.test(f))) expect(t, f).not.toMatch(/servicenow|remedy|jira service|zendesk/i);
   });
 });
