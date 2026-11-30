@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "summary": "Built the Ariadne demo shell from scratch: a Vite + React + TypeScript click-through player with a pure step engine (exact back, jump, reset), presenter controls, keyboard/clicker shortcuts, a synced presenter window with speaker notes, a script-driven day clock, typing effect, and one shared fictional dataset that matches the pitch story. Two placeholder scenes prove the flow end to end. A written scene guide maps the eight screenshot items to the files in the Hackathon folder. Guards keep the reference screenshots and any identifiers seen in them out of the repo and the published build.",
+  "decisions": [
+    {
+      "decision": "State at any position is recomputed from the scene's initialState by applying pure steps 0..n; navigation only moves a {scene, step} position",
+      "rationale": "Guarantees 'back' restores exactly the prior screen (messages, statuses, day clock). Jump and reset become trivial, and the two windows sync by exchanging only a position",
+      "alternatives_considered": ["Mutable state with an undo stack/snapshots per step"]
+    },
+    {
+      "decision": "Fixed 1920×1080 stage scaled to fit the window",
+      "rationale": "One layout for the screen recording, the laptop and the hosted link; nothing reflows between them",
+      "alternatives_considered": ["Responsive layouts per breakpoint"]
+    },
+    {
+      "decision": "Scenes are auto-discovered from src/scenes/*/scene.tsx and ordered by an `order` field",
+      "rationale": "A scene Work Order can add a scene without editing the shell or a central registry, which avoids merge conflicts between parallel scene WOs",
+      "alternatives_considered": ["A hand-maintained scene array in the shell"]
+    },
+    {
+      "decision": "Presenter view is a second browser window synced via BroadcastChannel",
+      "rationale": "Speaker notes can then never appear on the presented/recorded screen, and the presenter can put notes on a second monitor. Works offline on the same machine",
+      "alternatives_considered": ["A notes overlay toggle in the same window"]
+    },
+    {
+      "decision": "Reference screenshots are kept only in a gitignored folder. Identifiers seen in them are stored as SHA-256 hashes and scanned for in tests and in dist/. The CVS logo is redrawn as SVG",
+      "rationale": "The screenshots show real CVS names, ticket numbers and hosts. Keeping them out of git and the build, and storing only hashes, prevents leaking them while still letting a test catch accidental copies",
+      "alternatives_considered": ["Committing the screenshots under a non-published folder", "A plain-text denylist"]
+    },
+    {
+      "decision": "Partial screenshots count as available, and only a missing item switches a theme to the neutral look",
+      "rationale": "Every item has at least one usable file. Partial items still give the product's chrome and colours, and the guide documents what each one lacks",
+      "alternatives_considered": ["Treat partial items as missing"]
+    },
+    {
+      "decision": "Request statuses are stored per day in the dataset, and setDay() moves the clock and every status together",
+      "rationale": "Keeps scenes consistent with each other: any scene that shows Day 2 shows the same statuses",
+      "alternatives_considered": ["Each scene setting statuses by hand"]
+    }
+  ],
+  "changes": [
+    { "area": "package.json, vite.config.ts, tsconfig.json, index.html, .gitignore", "what": "Vite 5 + React 18 + TypeScript + Vitest project with relative base path; reference-screenshots/ gitignored", "why": "Static, offline-capable demo that runs locally or from any static host" },
+    { "area": "src/engine/", "what": "Pure engine (next/back/jump/reset/clamp/computeState/freshMessageIds), step helpers (say, setDay, setStatuses, setExtra, all…), useDemo hook with URL hash, hashchange and BroadcastChannel sync, and keyboard shortcuts", "why": "Step engine and presenter navigation" },
+    { "area": "src/data/dataset.ts, src/data/selectors.ts", "what": "Shared fictional dataset: Maria Sosa (QA Engineer), manager, Taller vendor manager, approvers, 8 requests filed on Day 1 with status per day and one escalation, 7 KB documents, 7 milestones, pitch figures; read-only selectors", "why": "Single source for every scene" },
+    { "area": "src/config/brand.ts", "what": "Agent name and related names in one constant", "why": "'Ariadne' is not yet cleared at CVS" },
+    { "area": "src/components/", "what": "Stage (scaled 1920×1080), DayBand day clock, ChatThread with typing effect and cards, RequestList, StatusChip, Avatar, AgentMark, CvsLogo (SVG), TeamsFrame, SceneRenderer", "why": "Shared building blocks that scenes inherit" },
+    { "area": "src/presenter/, src/App.tsx", "what": "Control bar (back, next, jump, reset, hide, presenter view), presenter window with notes, next step and live preview, `?clean` mode", "why": "Presenter controls and recording-clean output" },
+    { "area": "src/theme/", "what": "Theme CSS variables for cvs, teams, email, slack, servicedesk, docs, artemis, chiron and neutral; resolveTheme falls back to neutral when the screenshot is missing; screenshot-status.json", "why": "Per-product look with a non-blocking fallback" },
+    { "area": "src/scenes/placeholder-day-one, src/scenes/placeholder-impact", "what": "8-step Teams-style placeholder (greet, checklist, confirm, file all, Day 2 escalation, Day 3 fully set up) and a 2-step impact placeholder", "why": "Prove the whole flow end to end" },
+    { "area": "scripts/", "what": "check-screenshots.mjs (8-item check, writes status JSON and guide table), check-dist.mjs (post-build: no screenshots by name or hash, no denylisted ids, no external resources), denylist.mjs + denylist.sha256.json", "why": "Screenshot handling and leak prevention" },
+    { "area": "docs/SCENE_GUIDE.md, README.md", "what": "How to run, present, host, declare a scene (with a complete two-step example) and read the dataset, plus the screenshot-set table", "why": "Let scene Work Orders build independently on the shell" },
+    { "area": "tests (src/**/*.test.ts[x])", "what": "30 tests: engine, dataset consistency, identifier scan of the repo, theme fallback, UI (keyboard = buttons, typing effect, notes never on stage, hide controls, jump, approver change everywhere)", "why": "Verify the acceptance criteria" },
+    { "area": "chiron-memory/", "what": "Recorded architecture, convention, decision, gotcha and config items", "why": "Project memory for the scene Work Orders" }
+  ],
+  "acceptance_criteria": [
+    { "criterion": "Opening the demo with the network disconnected still shows the full placeholder scene, with no errors and no calls to outside services", "status": "met", "evidence": "Headless Chrome against the built dist/ (vite preview) with every non-localhost request intercepted: 0 outside requests and 0 page/console errors over the full script. check-dist confirms index.html loads no external resource. System fonts only." },
+    { "criterion": "Pressing 'next' on the placeholder scene advances exactly one step per press, and the expected change is visible each time", "status": "met", "evidence": "Browser run: each of 9 presses changed the rendered state (message count, day 1→2→3, scene switch), with a screenshot per step. Unit test asserts every consecutive step's state differs." },
+    { "criterion": "Pressing 'next' on the last step of the script leaves the screen unchanged and shows no error; pressing 'back' on the first step does the same", "status": "met", "evidence": "Engine unit tests and browser run ('next at end unchanged' true, 'back at first unchanged' true, no errors)." },
+    { "criterion": "After advancing five steps and pressing 'back' five times, the screen is identical to the starting state (messages, statuses, day indicator)", "status": "met", "evidence": "Engine test compares full DemoState. Browser run compares day, scene, message ids, statuses and hash: identical." },
+    { "criterion": "Choosing a scene from the jump control opens it at its first step with the day indicator and data state that scene expects", "status": "met", "evidence": "UI test and browser run: selecting 'Placeholder — Impact' shows step 1, Day 3, 'recovered' tile not yet shown, hash #/placeholder-impact/1." },
+    { "criterion": "Pressing reset from the middle of the script returns to the first step of the first scene with all state cleared", "status": "met", "evidence": "Browser run: 'reset == start' true. UI test checks reset via button and via 'R' give identical DOM." },
+    { "criterion": "The keyboard shortcuts for next, back and reset produce the same results as the on-screen buttons", "status": "met", "evidence": "App.test.tsx renders the app twice (buttons vs ArrowRight/PageDown/ArrowLeft/R) and compares the stage HTML: equal." },
+    { "criterion": "With presenter controls hidden, a 1920×1080 screen recording shows no controls, notes or debug elements", "status": "met", "evidence": "After 'H' (or ?clean) the browser run counts 0 buttons/selects/controls/notes elements. 1920×1080 screenshots of every step show only the stage." },
+    { "criterion": "Speaker notes for the current step appear in the presenter view and never on the presented screen", "status": "met", "evidence": "UI test checks every step's talking point is absent from the presented DOM. Browser run opens the presenter window (P), which shows the notes and stays in sync, while the presented window has no notes element." },
+    { "criterion": "Changing one request's approver in the dataset changes it everywhere that request is shown, with no other edits needed", "status": "met", "evidence": "UI test changes the escalated request's approverId and checks both places it renders (side panel and chat card) show the new name. All views resolve approvers through getApprover(). Message text built from the dataset also follows, after a rebuild." },
+    { "criterion": "A developer following the written scene guide can add a new two-step scene without changing the shell itself", "status": "met", "evidence": "Extracted the guide's example verbatim into src/scenes/my-scene/scene.tsx: it type-checked, appeared in the script, opened by URL and advanced to Day 3 with 2 messages. Removed afterwards." },
+    { "criterion": "No real CVS employee name, real CVS system identifier or real ticket number appears anywhere in the dataset", "status": "met", "evidence": "All people are invented and IDs use the fake REQ-D-#### format. dataset.test.ts scans the whole repo for hashed identifiers seen in the screenshots (names, ticket and incident numbers, hostnames, internal system names): no hits. The scanner was checked to catch planted tokens." },
+    { "criterion": "Placed side by side with its provided screenshot, the placeholder scene's styling uses the same CVS logo, colour palette and typography", "status": "not_verified", "evidence": "Compared visually by me only. The CVS logo is redrawn as SVG with the same layout (heart + red CVS / black Health ®) and the #cc0000 red. The Teams placeholder follows 03-cvs-teams.png's layout and greys. Typography uses system fonts (Segoe UI / Helvetica), because the brand font isn't available offline and item 1 has no typography reference. Needs a human side-by-side review." },
+    { "criterion": "No person name, email, ticket number or system identifier visible in any provided screenshot appears anywhere in the demo", "status": "met", "evidence": "Hashed denylist of the identifiers I read in all 9 screenshots, scanned in the repo (test) and in dist/ (build guard): no hits. Avatars use initials only, and the agent mark is original artwork." },
+    { "criterion": "The hosted demo's published files contain none of the original screenshot files", "status": "met", "evidence": "check-dist runs on every build: 0 images in dist/, and no file matches a reference screenshot by name or by SHA-256. The screenshots are gitignored and never imported." },
+    { "criterion": "With one screenshot of the set removed, the matching screen still renders in a neutral look with no error, and the written guide lists it as missing", "status": "met", "evidence": "Moved 03-cvs-teams.png out and re-ran check:screenshots. The guide listed 'Ariadne in Teams, days 1–3; Placeholder: Day one' as lacking, the rebuilt demo rendered the day-one scene with data-theme=neutral and no errors (screenshot taken). Restored afterwards. Unit test covers the fallback for every theme." },
+    { "criterion": "The written guide maps each of the eight items in the screenshot set to a file in the \"Hackathon\" folder, or marks it as missing", "status": "met", "evidence": "docs/SCENE_GUIDE.md §5 table, generated from the downloaded folder: all 8 items have files. Items 1, 2, 4, 5 and 8 are marked partial, with what is lacking." }
+  ],
+  "deviations": [
+    { "what": "The Hackathon folder was checked automatically: its public listing was fetched and the 9 files downloaded to a temp folder outside the repo", "why": "The briefing assumed the folder couldn't be read outside a browser, but the shared link's listing was readable" },
+    { "what": "Five screenshot items are only partial (logo without palette/typography page, external webmail instead of a CVS inbox, a Slack channel instead of an app DM, the employee's ticket view instead of the Service Desk agent's screen, Chiron without the agent chat panel). They are documented as partial rather than missing", "why": "Each file still gives usable style reference. Marking them missing would force the neutral look needlessly" }
+  ],
+  "follow_ups": [
+    { "item": "Human side-by-side check of the placeholder against 01-cvs-logo.png and 03-cvs-teams.png (criterion 13)", "kind": "open_item" },
+    { "item": "Ask the team for the missing parts of the screenshot set: a CVS palette/typography reference, a Slack app DM, the Service Desk agent's screen, and the Chiron agent chat panel", "kind": "open_item" },
+    { "item": "Choose and set up the static host for the published link (GitHub Pages, Netlify or an internal server); dist/ is ready for any of them", "kind": "open_item" },
+    { "item": "Scene Work Orders should delete src/scenes/placeholder-* when their real scene lands", "kind": "open_item" },
+    { "item": "The presenter view syncs only between windows of the same browser on the same machine (BroadcastChannel); a remote presenter on another device would not be synced", "kind": "risk" },
+    { "item": "Message texts that interpolate dataset values are built when the bundle loads, so dataset edits apply after a rebuild/reload, not live", "kind": "risk" }
+  ]
+}

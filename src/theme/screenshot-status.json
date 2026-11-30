@@ -1,0 +1,112 @@
+{
+  "checkedAt": "2026-11-30",
+  "source": "https://drive.google.com/drive/folders/1keqFA2e_-hFjwgf4A9T70zobcRFO6--V?usp=sharing",
+  "items": [
+    {
+      "key": "cvs-brand",
+      "n": 1,
+      "label": "CVS brand: logo, colour palette and typography",
+      "screens": [
+        "Every CVS-styled screen (shell, impact finale)"
+      ],
+      "files": [
+        "01-cvs-logo.png"
+      ],
+      "status": "partial",
+      "note": "Logo only — no palette or typography page. Palette taken from the logo red and the Artemis screenshots; typography uses a system sans-serif."
+    },
+    {
+      "key": "email",
+      "n": 2,
+      "label": "CVS employee email inbox and one open email",
+      "screens": [
+        "Before day one — pre-start email"
+      ],
+      "files": [
+        "02-cvs-email.png"
+      ],
+      "status": "partial",
+      "note": "Shows a CVS welcome email opened in the recipient's external webmail, not a CVS inbox. Used for the email layout only."
+    },
+    {
+      "key": "teams",
+      "n": 3,
+      "label": "Microsoft Teams at CVS: 1:1 chat with an app/bot, incl. a card",
+      "screens": [
+        "Ariadne in Teams, days 1–3",
+        "Placeholder: Day one"
+      ],
+      "files": [
+        "03-cvs-teams.png"
+      ],
+      "status": "present",
+      "note": ""
+    },
+    {
+      "key": "slack",
+      "n": 4,
+      "label": "Slack: a direct message with an app",
+      "screens": [
+        "Slack moment (Teams scene)"
+      ],
+      "files": [
+        "04-cvs-slack.png"
+      ],
+      "status": "partial",
+      "note": "Shows a CVS workspace channel, not a DM with an app. Workspace chrome and colours are usable; the DM layout is inferred."
+    },
+    {
+      "key": "servicedesk",
+      "n": 5,
+      "label": "CVS Service Desk agent's ticket or call screen",
+      "screens": [
+        "Before day one — Service Desk assist"
+      ],
+      "files": [
+        "05-cvs-service-desk.png"
+      ],
+      "status": "partial",
+      "note": "Shows the employee's own ticket view in the self-service portal, not the Service Desk agent's screen."
+    },
+    {
+      "key": "docs",
+      "n": 6,
+      "label": "Where CVS teams keep documents (repository or document site)",
+      "screens": [
+        "Behind the scenes — knowledge base"
+      ],
+      "files": [
+        "06-cvs-confluence-docs.png"
+      ],
+      "status": "present",
+      "note": ""
+    },
+    {
+      "key": "artemis",
+      "n": 7,
+      "label": "Artemis: catalog listing page and one asset detail page",
+      "screens": [
+        "Behind the scenes — Artemis listing"
+      ],
+      "files": [
+        "07-cvs-artemis-asset-detail.png",
+        "07-cvs-artemis-catalog.png"
+      ],
+      "status": "present",
+      "note": ""
+    },
+    {
+      "key": "chiron",
+      "n": 8,
+      "label": "Chiron: main navigation, a list/dashboard page and its agent chat panel",
+      "screens": [
+        "Chiron vendor view"
+      ],
+      "files": [
+        "08-cvs-chiron.png"
+      ],
+      "status": "partial",
+      "note": "Navigation and board page present; the agent chat panel is not shown (only its launcher button)."
+    }
+  ]
+}

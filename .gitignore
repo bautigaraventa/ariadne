@@ -1,0 +1,5 @@
+node_modules
+dist
+# Original reference screenshots: style reference only, NEVER committed or published.
+reference-screenshots/
+*.tsbuildinfo
