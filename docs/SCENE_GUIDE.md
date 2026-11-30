@@ -169,12 +169,16 @@ Read it through `src/data/selectors.ts` and never copy values into a scene.
 | `DEMO_TODAY`, `REVIEW_REMINDER_DAYS` | the demo's "today" (Day 3) for review-age maths, and the 90-day review rule |
 | `KB_REVISIONS` | owner edits to a document (one fact changed, new review date). Answers carry the revisions in force when they were given (`kb-answer` `revisionIds`) |
 | `KNOWLEDGE_GAPS` | this week's unanswered questions with their owners (includes `OUT_OF_SCOPE.question`) |
+| `MILESTONES` | onboarding milestones. Request-tied ones (`requestIds`, `rule`) are **derived** from request statuses, so they always match the Teams scene |
+| `WAVE`, `CHIRON_SHARING` | the Taller wave seen in the optional Chiron view (5 new hires: Maria plus 4 with explicit milestone days and blocks), and exactly what is shared (name or ID, milestone, date) |
 | `ARTEMIS` | the fictional Artemis listing and neighbouring assets |
 | `SERVICE_DESK_CALL` | the call shown in the Service Desk assist moment (fake ID, caller, analyst, topic) |
 
 Selectors: `statusAt(request, day, time?)` / `statusesAt(day, time?)` (the status at a moment: not filed before its filing time, escalated from its escalation time; this is what `setClock` uses), `getHumanStep`, `getPerson`, `getRequest`, `getApprover`, `getKbDoc`, `getManager`,
 `getVendorManager`, `getKbTopic`, `statusOn(request, day)`, `statusesOnDay(day)`,
-`milestonesReachedBy(day)`, `stuckRequests()`, `dateOfDay(day)`, `formatLongDate`, `formatDocDate`, `topicSteps(topicId, revisionIds?)`, `docLastReviewed(docId, revisionIds?)`, `daysSince(iso)`, `staleDocs()`, `artemisAdoption()`.
+`milestonesReachedBy(day)`, `stuckRequests()`, `dateOfDay(day)`, `formatLongDate`, `formatDocDate`, `topicSteps(topicId, revisionIds?)`, `docLastReviewed(docId, revisionIds?)`, `daysSince(iso)`, `staleDocs()`, `artemisAdoption()`, `milestonesAt(personId, day, time?)` (reached / pending / blocked + day), `blockedAt(day, time?)`.
+
+**Non-person chat senders:** `'agent'` (the onboarding agent, name from `BRAND`) and `'chiron'` (the Chiron agent, optional view). Both get the typing effect.
 
 **Contact details:** every email address uses a reserved `.example` domain and every phone
 number is in the fictional 555-01xx range. A test enforces both across `src/` and `docs/`.
@@ -234,7 +238,7 @@ _Checked on 2026-11-30 against the "Hackathon" folder by `npm run check:screensh
 
 ## 6. Placeholders
 
-Built scenes: `before-day-one` (order 10), `teams-days-1-3` (order 20) and `behind-the-scenes` (order 30). `placeholder-impact` still stands in for the Impact finale. Delete each
+Built scenes: `before-day-one` (order 10), `teams-days-1-3` (order 20), `behind-the-scenes` (order 30) and `chiron-vendor-view` (order 40, optional add-on: it can be skipped with the jump control). `placeholder-impact` still stands in for the Impact finale. Delete each
 folder when the real scene that replaces it lands. Suggested `order` values for the
 real scenes: Before day one `10`, Ariadne in Teams `20`, Behind the scenes `30`,
 Chiron vendor view `40`, Impact finale `50`.

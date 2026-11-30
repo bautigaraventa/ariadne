@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "summary": "Added the 7-step optional 'Chiron vendor view' scene. It opens on a full-screen 'Optional add-on · Proposal 2' card, then shows Lucía Ferrer's Chiron page for a 5-person Taller wave with milestones per day. A 'What's shared' panel shows the three shared fields, what is never shared, and 'CVS can switch this off'. The Chiron agent answers 'Who is still blocked, and on what?' with exactly the blocked hires, and Day 3 shows Maria fully set up. Maria's milestones are now derived from her request statuses, so they match the Teams scene on every day.",
+  "decisions": [
+    {
+      "decision": "The main new hire's request-tied milestones are derived from request statuses (milestonesAt/statusesAt). The other wave hires have explicit milestone days",
+      "rationale": "Guarantees the Chiron view matches the Teams scene on every day without keeping two copies in sync. Extra hires don't need full request data to be readable",
+      "alternatives_considered": ["Hand-written milestone days for every hire, including the main one", "Full request sets for all 5 hires"]
+    },
+    {
+      "decision": "'Blocked' travels as the state of the milestone field (reached, pending or blocked) rather than as an extra shared field",
+      "rationale": "The Chiron agent must know who is blocked, while the shared record stays exactly name or ID, milestone, date",
+      "alternatives_considered": ["A fourth 'status' field in the shared record"]
+    },
+    {
+      "decision": "Wave hires are added as new-hire people with pseudonymous share IDs (TLR-04xx)",
+      "rationale": "The work order asks for 4–6 readable new hires. Share IDs illustrate 'name or ID' without exposing internal identifiers",
+      "alternatives_considered": ["Anonymous placeholder rows"]
+    },
+    {
+      "decision": "The transition card is a full-screen dark title card on step 1, and every Chiron screen carries an 'Optional add-on · Proposal 2' chip",
+      "rationale": "Makes the separation from Proposal 1 unmistakable, both when entering the scene and when someone jumps straight in",
+      "alternatives_considered": ["A banner on the Chiron page only"]
+    },
+    {
+      "decision": "The Chiron agent is a separate non-person chat sender ('chiron') with its own mark",
+      "rationale": "The answer must visibly come from Chiron's agent, not from Ariadne, and it reuses the chat and typing effect",
+      "alternatives_considered": ["A custom chat component only for this scene"]
+    }
+  ],
+  "changes": [
+    { "area": "src/data/dataset.ts", "what": "Milestone gets requestIds, rule and time; MILESTONES tied to requests. Four more fictional new hires (Tomás, Priya, Kenji, Ana). WAVE (share IDs, explicit milestone days and blocks), CHIRON_SHARING (fields, never-shared list, switch-off and approval text)", "why": "Data for the scene, with milestones consistent with the requests" },
+    { "area": "src/data/selectors.ts", "what": "milestonesAt(personId, day, time) and blockedAt(day, time)", "why": "Milestones and blocks for any moment, from the dataset" },
+    { "area": "src/components/AgentMark.tsx, Avatar.tsx, Chat.tsx, Onboarding.tsx, src/engine/types.ts", "what": "ChironMark; 'chiron' non-person sender with isAgentSender (typing effect); 'blocked-list' card rendering blockedAt", "why": "The Chiron agent's answer" },
+    { "area": "src/scenes/chiron-vendor-view/", "what": "scene.tsx (7 steps with notes), AddonCard.tsx, ChironView.tsx (sidebar, milestone board, What's shared panel, Chiron chat), chiron.css, scene.test.tsx (6 tests)", "why": "The work order's scene" },
+    { "area": "src/data/dataset.test.ts, src/engine/engine.test.ts", "what": "Tests that derived milestone days equal MILESTONES.day, the wave has 4–6 new hires, and the main hire is blocked only on Day 2 on m-env. Scene order updated", "why": "Keep the data story consistent" },
+    { "area": "src/styles.css", "what": "Blocked-list style", "why": "Visual design" },
+    { "area": "docs/SCENE_GUIDE.md, chiron-memory/", "what": "Documented milestones, the wave, sharing, selectors and the chiron sender. Recorded the derived-milestones decision and the shared-fields-only convention", "why": "For the remaining work orders" }
+  ],
+  "acceptance_criteria": [
+    { "criterion": "The scene opens with a visible 'optional add-on' marker before any Chiron screen appears", "status": "met", "evidence": "Test: step 1 renders the add-on card ('Optional add-on', 'Proposal 2') and no Chiron page, and the first Chiron view is step 2. Screenshot chi-01." },
+    { "criterion": "The main new hire's milestones and dates in Chiron match their request statuses in the Teams scene for the same day", "status": "met", "evidence": "Test: for each Chiron step, takes the Teams scene's state for the same day (latest at or before that time) and checks each request-tied milestone cell: reached exactly when its requests are done (or filed), blocked only when one is stuck or escalated, and the reached day is no later than the current day. Derived days also equal MILESTONES.day." },
+    { "criterion": "The answer to 'Who is still blocked, and on what?' lists exactly the new hires the dataset marks as blocked on that day, with the right milestone", "status": "met", "evidence": "Test: the answer's person:milestone pairs equal blockedAt(Day 2, 3:05 PM) (Maria/test environment, Tomás/VM ready, Priya/repository access) and equal the blocked cells on the page at that step. Screenshot chi-06." },
+    { "criterion": "No request ticket ID, internal system name or knowledge content appears in any Chiron screen; only name or ID, milestone and date", "status": "met", "evidence": "Test scans every Chiron step for request IDs and titles, the 'REQ-' prefix, request-system names, KB paths and topics, and approver and KB-owner names: none found. The table only has data-field who/milestone/date." },
+    { "criterion": "The 'what's shared' panel lists the same fields that appear on the Chiron page", "status": "met", "evidence": "Test: the panel's fields (who, milestone, date, from CHIRON_SHARING) equal the set of data-field values in the milestone table, and the switch-off indicator is shown. Screenshot chi-04." },
+    { "criterion": "Pressing 'back' restores the previous milestones and removes the agent answer", "status": "met", "evidence": "Test: forward through all 7 steps with snapshots, then each back equals the previous snapshot exactly, and the blocked list is absent once back before the answer step." }
+  ],
+  "deviations": [
+    { "what": "Four more fictional new hires were added to PEOPLE, so the Artemis adoption counter in 'Behind the scenes' now reads 5 of 5 (100%) instead of 1 of 1", "why": "The wave needs 4–6 hires. The counter is defined as the number of new hires in the dataset, so it stays consistent and its test still passes" },
+    { "what": "The 'blocked' state is shown as part of the milestone field rather than as a separate field", "why": "Keeps the shared record to exactly name or ID, milestone, date, while letting Chiron answer who is blocked" },
+    { "what": "The Chiron agent chat panel layout is inferred", "why": "Screenshot item 8 shows Chiron's navigation and board but not its chat panel (only the 'Chiron chat' launcher)" }
+  ],
+  "follow_ups": [
+    { "item": "If the team provides a Chiron chat-panel screenshot, restyle the chat panel against it", "kind": "open_item" },
+    { "item": "The Impact finale could reuse blockedAt/milestonesAt for a 'noticed on Day 2, not a week later' line", "kind": "open_item" },
+    { "item": "The visual match to screenshot 8 was judged only by me, from rendered screenshots", "kind": "risk" }
+  ]
+}

@@ -3,7 +3,9 @@
  * copying values, so a change in dataset.ts shows up everywhere.
  */
 import {
+  DAYS,
   DAY_LABELS,
+  WAVE,
   DEMO_TODAY,
   KB_REVISIONS,
   REVIEW_REMINDER_DAYS,
@@ -17,6 +19,7 @@ import {
   type Day,
   type KbDocument,
   type KbTopic,
+  type Milestone,
   type OnboardingRequest,
   type Person,
   type RequestStatus,
@@ -148,4 +151,83 @@ export const staleDocs = () => KB_DOCUMENTS.filter((d) => daysSince(d.lastReview
 export function artemisAdoption() {
   const newHires = PEOPLE.filter((p) => p.role === 'new-hire').length;
   return { used: newHires, total: newHires };
+}
+
+// ---------------------------------------------------------------------------
+// Milestones (optional Chiron view)
+// ---------------------------------------------------------------------------
+
+export type MilestoneState = 'reached' | 'pending' | 'blocked';
+
+export interface MilestoneAt {
+  milestone: Milestone;
+  state: MilestoneState;
+  /** Day reached (reached) or blocked since (blocked). */
+  day?: Day;
+}
+
+const isStuck = (s: RequestStatus) => s === 'stuck' || s === 'escalated';
+
+function requestRuleMet(m: Milestone, statuses: Record<string, RequestStatus>) {
+  const ids = m.requestIds ?? [];
+  return m.rule === 'filed' ? ids.every((id) => statuses[id] !== 'not_filed') : ids.every((id) => statuses[id] === 'done');
+}
+
+/** Has a milestone of the main new hire been reached at a moment? */
+function mainReached(m: Milestone, day: Day, time?: string): boolean {
+  if (!m.requestIds) {
+    if (day !== m.day) return day > m.day;
+    return time === undefined || m.time === undefined || toMinutes(time) >= toMinutes(m.time);
+  }
+  return requestRuleMet(m, statusesAt(day, time));
+}
+
+/** First day (0..day) on which a condition holds, checking `time` on the last day. */
+function firstDay(day: Day, time: string | undefined, holds: (d: Day, t?: string) => boolean): Day | undefined {
+  for (const d of DAYS) {
+    if (d > day) break;
+    if (holds(d, d === day ? time : undefined)) return d;
+  }
+  return undefined;
+}
+
+/**
+ * Milestones of a new hire in the wave at a moment. For the main new hire they
+ * are derived from the request statuses (so they match every other scene); a
+ * milestone is 'blocked' when it is the first unreached one waiting on a stuck
+ * or escalated request. Other wave hires use their WAVE entry.
+ */
+export function milestonesAt(personId: string, day: Day, time?: string): MilestoneAt[] {
+  const shared = MILESTONES.filter((m) => m.sharedWithVendor);
+  if (personId === NEW_HIRE.id) {
+    const statuses = statusesAt(day, time);
+    const attributed = new Set<string>();
+    return shared.map((m) => {
+      if (mainReached(m, day, time)) return { milestone: m, state: 'reached' as const, day: firstDay(day, time, (d, t) => mainReached(m, d, t)) };
+      const stuck = (m.requestIds ?? []).filter((id) => isStuck(statuses[id]) && !attributed.has(id));
+      if (stuck.length) {
+        stuck.forEach((id) => attributed.add(id));
+        const since = firstDay(day, time, (d, t) => stuck.some((id) => isStuck(statusesAt(d, t)[id])));
+        return { milestone: m, state: 'blocked' as const, day: since };
+      }
+      return { milestone: m, state: 'pending' as const };
+    });
+  }
+  const w = WAVE.find((x) => x.personId === personId);
+  if (!w) throw new Error(`"${personId}" is not in the wave`);
+  return shared.map((m) => {
+    const r = w.reached?.[m.id];
+    if (r !== undefined && r <= day) return { milestone: m, state: 'reached' as const, day: r };
+    if (w.blocked?.milestoneId === m.id && day >= w.blocked.fromDay) return { milestone: m, state: 'blocked' as const, day: w.blocked.fromDay };
+    return { milestone: m, state: 'pending' as const };
+  });
+}
+
+/** Who in the wave is blocked at a moment, and on which milestone. */
+export function blockedAt(day: Day, time?: string) {
+  return WAVE.flatMap((w) =>
+    milestonesAt(w.personId, day, time)
+      .filter((x) => x.state === 'blocked')
+      .map((x) => ({ personId: w.personId, milestone: x.milestone, since: x.day! })),
+  );
 }

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { RequestStatus } from '../data/dataset';
 import type { ChatCard, ChatMessage } from '../engine/types';
-import { Avatar, displayName } from './Avatar';
+import { Avatar, displayName, isAgentSender } from './Avatar';
 import { GapReport, KbAnswer, StaleReminder } from './Kb';
-import { ChecklistCard, FiledCards, InstructionsCard, StatusTable } from './Onboarding';
+import { BlockedList, ChecklistCard, FiledCards, InstructionsCard, StatusTable } from './Onboarding';
 import { RequestList } from './RequestList';
 
 export const TYPING_MS = 900;
@@ -31,7 +31,7 @@ export function ChatThread({
         <ChatMessageView
           key={m.id}
           message={m}
-          animate={m.from === 'agent' && freshIds.includes(m.id)}
+          animate={isAgentSender(m.from) && freshIds.includes(m.id)}
           statuses={statuses}
           mine={m.from === selfId}
         />
@@ -105,6 +105,7 @@ function Card({ card, statuses }: { card: ChatCard; statuses: Record<string, Req
       {card.kind === 'instructions' && <InstructionsCard stepId={card.stepId} />}
       {card.kind === 'stale-reminder' && <StaleReminder docId={card.docId} />}
       {card.kind === 'gap-report' && <GapReport />}
+      {card.kind === 'blocked-list' && <BlockedList day={card.day} time={card.time} />}
       {card.kind === 'status-table' && <StatusTable requestIds={card.requestIds} statuses={statuses} />}
     </div>
   );

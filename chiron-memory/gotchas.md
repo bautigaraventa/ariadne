@@ -25,3 +25,9 @@ A non-obvious pitfall or trap, learned the hard way.
 - **Why:** The shell wrapper re-parses the command, so the quoted heredoc does not protect the content.
 - **Where:** Any agent session in this repo (Windows, Git Bash).
 - **Learned:** 2026-11-30.
+
+## Answer cards frozen at one moment go stale when the clock moves
+- **What:** A card like `blocked-list` (`day`/`time` fixed in the card) or a `kb-answer` with `revisionIds` shows its moment, not the current one. If a later step moves the clock (`setClock`) while the card is still visible, the screen contradicts itself. Example: Day 3 still showing "3 people blocked right now". Hide the panel (e.g. `setExtra({ panel: undefined })`) or add a fresh answer.
+- **Why:** Seen in the Chiron scene's Day-3 step during the browser check.
+- **Where:** `src/scenes/chiron-vendor-view/scene.tsx` (day3 step). Applies to any scene that advances time after an answer.
+- **Learned:** 2026-11-30.

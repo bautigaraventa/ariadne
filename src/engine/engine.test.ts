@@ -76,7 +76,7 @@ describe('engine', () => {
 
 describe('real script', () => {
   it('has the scenes, ordered', () => {
-    expect(SCENES.map((s) => s.id)).toEqual(['before-day-one', 'teams-days-1-3', 'behind-the-scenes', 'placeholder-impact']);
+    expect(SCENES.map((s) => s.id)).toEqual(['before-day-one', 'teams-days-1-3', 'behind-the-scenes', 'chiron-vendor-view', 'placeholder-impact']);
   });
 
   it('5 × next then 5 × back restores the starting state exactly', () => {

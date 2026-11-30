@@ -31,3 +31,10 @@ A choice made and the reasoning behind it — the path taken over the alternativ
 - **Why:** The scene's claim is that the document, the pre-start email and the agent's answers come from one source. Rendering instead of copying makes that literally true and keeps the scenes consistent.
 - **Where:** `src/components/KbDocument.tsx`.
 - **Learned:** 2026-11-30, Behind the scenes scene.
+
+## Milestones are derived from request statuses; the wave is extra dataset people
+- **What:** The main new hire's request-tied milestones (`MILESTONES[].requestIds`, `rule`) are computed by `milestonesAt` from `statusesAt`. A milestone is "blocked" when it is the first unreached one waiting on a stuck or escalated request. The other wave hires (`WAVE`) have explicit milestone days and blocks. A test checks that the derived days equal `MILESTONES[].day`.
+- **Why:** The Chiron view must match the Teams scene on every day without anyone keeping two copies in sync.
+- **Side effect:** adding 4 new-hire people made the Artemis adoption counter read 5 of 5, because it counts new hires in the dataset.
+- **Where:** `src/data/dataset.ts` (`MILESTONES`, `WAVE`, `CHIRON_SHARING`), `src/data/selectors.ts` (`milestonesAt`, `blockedAt`), `src/scenes/chiron-vendor-view/`.
+- **Learned:** 2026-11-30, Chiron vendor view scene.

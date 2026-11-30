@@ -111,10 +111,18 @@ export interface KbDocument {
 export interface Milestone {
   id: string;
   label: string;
-  /** Day on which the milestone is reached. */
+  /**
+   * Day the main new hire reaches it. For milestones tied to requests this is
+   * DERIVED from the request statuses (see milestonesAt); a test checks they agree.
+   */
   day: Day;
   /** Shared with Chiron in the optional vendor view (Proposal 2). */
   sharedWithVendor: boolean;
+  /** Reached when all these requests are done ('filed' rule: when all are filed). */
+  requestIds?: string[];
+  rule?: 'done' | 'filed';
+  /** Time of day when a fixed (non-request) milestone is reached. */
+  time?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -130,6 +138,10 @@ export const PEOPLE: Person[] = [
   { id: 'p-nadia', name: 'Nadia Clarke', title: 'Endpoint Software Approver', org: 'CVS Health', role: 'approver', initials: 'NC' },
   { id: 'p-ruth', name: 'Ruth Adeyemi', title: 'Quality Tools Admin', org: 'CVS Health', role: 'approver', initials: 'RA' },
   { id: 'p-henry', name: 'Henry Walsh', title: 'Environments Platform Manager', org: 'CVS Health', role: 'approver', initials: 'HW' },
+  { id: 'p-tomas', name: 'Tomás Ibarra', title: 'QA Engineer', org: 'Taller (contractor)', role: 'new-hire', initials: 'TI' },
+  { id: 'p-priya', name: 'Priya Natarajan', title: 'Software Engineer', org: 'Taller (contractor)', role: 'new-hire', initials: 'PN' },
+  { id: 'p-kenji', name: 'Kenji Watanabe', title: 'Software Engineer', org: 'Taller (contractor)', role: 'new-hire', initials: 'KW' },
+  { id: 'p-ana', name: 'Ana Duarte', title: 'Data Analyst', org: 'Taller (contractor)', role: 'new-hire', initials: 'AD' },
   { id: 'p-olivia', name: 'Olivia Grant', title: 'Onboarding Knowledge Owner, IT Onboarding', org: 'CVS Health', role: 'kb-owner', initials: 'OG' },
   { id: 'p-jordan', name: 'Jordan Ellis', title: 'Service Desk Analyst', org: 'CVS Health', role: 'service-desk', initials: 'JE' },
   { id: 'p-marcus', name: 'Marcus Reed', title: 'Knowledge Owner, Developer Enablement', org: 'CVS Health', role: 'kb-owner', initials: 'MR' },
@@ -284,13 +296,13 @@ export const KB_DOCUMENTS: KbDocument[] = [
 // ---------------------------------------------------------------------------
 
 export const MILESTONES: Milestone[] = [
-  { id: 'm-prestart', label: 'Pre-start checklist sent', day: 0, sharedWithVendor: true },
-  { id: 'm-vm', label: 'VM ready', day: 1, sharedWithVendor: true },
-  { id: 'm-filed', label: 'All requests filed', day: 1, sharedWithVendor: true },
-  { id: 'm-repo', label: 'Repository access granted', day: 2, sharedWithVendor: true },
-  { id: 'm-tools', label: 'Developer tools installed', day: 2, sharedWithVendor: true },
-  { id: 'm-env', label: 'Test environment access granted', day: 3, sharedWithVendor: true },
-  { id: 'm-ready', label: 'Fully set up', day: 3, sharedWithVendor: true },
+  { id: 'm-prestart', label: 'Pre-start checklist sent', day: 0, time: '3:38 PM', sharedWithVendor: true },
+  { id: 'm-vm', label: 'VM ready', day: 1, time: '8:45 AM', sharedWithVendor: true },
+  { id: 'm-filed', label: 'All requests filed', day: 1, sharedWithVendor: true, rule: 'filed', requestIds: REQUESTS.map((r) => r.id) },
+  { id: 'm-repo', label: 'Repository access granted', day: 2, sharedWithVendor: true, requestIds: ['REQ-D-1001'] },
+  { id: 'm-tools', label: 'Developer tools installed', day: 2, sharedWithVendor: true, requestIds: ['REQ-D-1004', 'REQ-D-1005'] },
+  { id: 'm-env', label: 'Test environment access granted', day: 3, sharedWithVendor: true, requestIds: ['REQ-D-1002', 'REQ-D-1003'] },
+  { id: 'm-ready', label: 'Fully set up', day: 3, sharedWithVendor: true, requestIds: REQUESTS.map((r) => r.id) },
 ];
 
 // ---------------------------------------------------------------------------
@@ -550,4 +562,69 @@ export const ARTEMIS = {
     { name: 'data-dictionary-mcp', displayName: 'Data Dictionary', type: 'MCP Server', summary: 'Looks up field definitions in the enterprise data dictionary.' },
     { name: 'release-notes-drafter', displayName: 'Release Notes Drafter', type: 'Prompt', summary: 'Turns merged change titles into release notes for stakeholders.' },
   ],
+};
+
+// ---------------------------------------------------------------------------
+// Optional add-on (Proposal 2): the Taller wave seen in Chiron.
+// The main new hire's milestones are derived from her requests; the others'
+// are given here directly (same start date, same day numbering).
+// ---------------------------------------------------------------------------
+
+export interface WaveHire {
+  personId: string;
+  /** Pseudonymous ID shared with Chiron instead of internal identifiers. */
+  shareId: string;
+  team: string;
+  /** Day each milestone is reached (absent = not yet within Days 0–3). */
+  reached?: Partial<Record<string, Day>>;
+  /** Blocked on a milestone from a day until it is reached. */
+  blocked?: { milestoneId: string; fromDay: Day };
+}
+
+export const WAVE: WaveHire[] = [
+  { personId: NEW_HIRE.id, shareId: 'TLR-0417', team: NEW_HIRE.team },
+  {
+    personId: 'p-tomas',
+    shareId: 'TLR-0418',
+    team: 'Pharmacy Benefits — QA',
+    reached: { 'm-prestart': 0, 'm-vm': 3, 'm-filed': 3 },
+    blocked: { milestoneId: 'm-vm', fromDay: 1 },
+  },
+  {
+    personId: 'p-priya',
+    shareId: 'TLR-0419',
+    team: 'Rx Claims Portal — Platform',
+    reached: { 'm-prestart': 0, 'm-vm': 1, 'm-filed': 1, 'm-tools': 2, 'm-env': 3 },
+    blocked: { milestoneId: 'm-repo', fromDay: 2 },
+  },
+  {
+    personId: 'p-kenji',
+    shareId: 'TLR-0420',
+    team: 'Member Portal — Web',
+    reached: { 'm-prestart': 0, 'm-vm': 1, 'm-filed': 1, 'm-repo': 2, 'm-tools': 2, 'm-env': 2, 'm-ready': 2 },
+  },
+  {
+    personId: 'p-ana',
+    shareId: 'TLR-0421',
+    team: 'Pharmacy Analytics',
+    reached: { 'm-prestart': 0, 'm-vm': 1, 'm-filed': 1, 'm-repo': 2, 'm-tools': 2, 'm-env': 3, 'm-ready': 3 },
+  },
+];
+
+/** Exactly what leaves CVS for the Chiron view — and what never does. */
+export const CHIRON_SHARING = {
+  fields: [
+    { key: 'who', label: 'New hire', detail: 'Name or pseudonymous ID' },
+    { key: 'milestone', label: 'Milestone', detail: 'Reached, pending or blocked' },
+    { key: 'date', label: 'Date', detail: 'When it was reached, or since when it is blocked' },
+  ],
+  neverShared: [
+    'Request or ticket IDs',
+    'Internal system names',
+    'Knowledge-base content',
+    'Approver names',
+    'Patient, member or customer data',
+  ],
+  switchOff: 'CVS can switch this off at any time',
+  approval: 'Requires CVS approval to share status outside CVS',
 };

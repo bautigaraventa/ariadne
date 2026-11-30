@@ -36,7 +36,9 @@ export type ChatCard =
   /** 90-day review reminder for a stale document. */
   | { kind: 'stale-reminder'; docId: string }
   /** Weekly knowledge-gap report (dataset KNOWLEDGE_GAPS). */
-  | { kind: 'gap-report'; title: string };
+  | { kind: 'gap-report'; title: string }
+  /** Who in the wave is blocked, and on which milestone (optional Chiron view). Shared fields only. */
+  | { kind: 'blocked-list'; title: string; day: Day; time?: string };
 
 /**
  * Everything a step can change. The engine never mutates it: each step

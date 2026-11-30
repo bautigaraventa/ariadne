@@ -31,3 +31,9 @@ A rule the codebase follows — naming, patterns, and where things live.
 - **Why:** The demo must look the same on any date it is presented. The stale-topic reminder (contacts-and-approvers.md, reviewed 2026-09-30 → 105 days) depends on it.
 - **Where:** `src/data/dataset.ts` (`DEMO_TODAY`, `REVIEW_REMINDER_DAYS`), `src/data/selectors.ts` (`daysSince`, `staleDocs`).
 - **Learned:** 2026-11-30.
+
+## Chiron screens show shared fields only
+- **What:** Anything rendered in the Chiron view may only use the fields in `CHIRON_SHARING.fields`: new hire name or pseudonymous `shareId`, milestone (reached, pending or blocked), date. No request IDs or titles, no system names, no knowledge content, no approver names. A blocked state travels as part of the milestone field. A test scans every Chiron step for forbidden values, and the "What's shared" panel is rendered from the same list.
+- **Why:** Proposal 2's promise to CVS is that only milestones leave CVS.
+- **Where:** `src/scenes/chiron-vendor-view/` and its test.
+- **Learned:** 2026-11-30.

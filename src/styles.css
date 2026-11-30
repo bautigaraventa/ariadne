@@ -902,3 +902,8 @@ select {
   padding: 7px 8px;
   border-bottom: 1px solid var(--border);
 }
+.ob-blocked {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.6;
+}

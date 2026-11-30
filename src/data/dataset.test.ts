@@ -2,8 +2,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { KB_DOCUMENTS, MILESTONES, NEW_HIRE, PEOPLE, REQUESTS } from './dataset';
-import { getApprover, getKbDoc, getPerson, statusAt, statusesOnDay, toMinutes } from './selectors';
+import { KB_DOCUMENTS, MILESTONES, NEW_HIRE, PEOPLE, REQUESTS, WAVE } from './dataset';
+import { blockedAt, getApprover, getKbDoc, getPerson, milestonesAt, statusAt, statusesOnDay, toMinutes } from './selectors';
 // @ts-expect-error plain JS helper shared with the build check
 import { scanDir } from '../../scripts/denylist.mjs';
 
@@ -92,5 +92,27 @@ describe('contact details are fictional', () => {
 
   it('no real Service Desk tool or portal is named', () => {
     for (const [f, t] of text.filter(([f]) => !/\.test\./.test(f))) expect(t, f).not.toMatch(/servicenow|remedy|jira service|zendesk/i);
+  });
+});
+
+describe('milestones and the wave (optional Chiron view)', () => {
+  it("the main new hire's derived milestone days agree with MILESTONES.day", () => {
+    const end = milestonesAt(NEW_HIRE.id, 3);
+    for (const m of MILESTONES) expect(end.find((x) => x.milestone.id === m.id)!.day, m.id).toBe(m.day);
+    expect(end.every((x) => x.state === 'reached')).toBe(true);
+  });
+
+  it('the wave has 4–6 new hires, all of them people in the dataset', () => {
+    expect(WAVE.length).toBeGreaterThanOrEqual(4);
+    expect(WAVE.length).toBeLessThanOrEqual(6);
+    for (const w of WAVE) expect(getPerson(w.personId).role).toBe('new-hire');
+  });
+
+  it('the main new hire is blocked on Day 2 only, on the test environment milestone', () => {
+    const who = (d: 1 | 2 | 3, t?: string) => blockedAt(d, t).filter((b) => b.personId === NEW_HIRE.id).map((b) => b.milestone.id);
+    expect(who(1)).toEqual([]);
+    expect(who(2, '3:00 PM')).toEqual(['m-env']);
+    expect(who(3)).toEqual([]);
+    expect(blockedAt(2, '3:00 PM').length).toBeGreaterThanOrEqual(1);
   });
 });

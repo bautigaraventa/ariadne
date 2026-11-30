@@ -4,8 +4,8 @@
  * side panel. Every field is resolved from the dataset; statuses come from
  * the scene state (which itself comes from the dataset clock).
  */
-import { DAY_LABELS, type RequestStatus, type RequestType } from '../data/dataset';
-import { getApprover, getHumanStep, getPerson, getRequest } from '../data/selectors';
+import { DAY_LABELS, type Day, type RequestStatus, type RequestType } from '../data/dataset';
+import { blockedAt, getApprover, getHumanStep, getPerson, getRequest } from '../data/selectors';
 import { KbSource } from './Kb';
 import { StatusChip } from './StatusChip';
 
@@ -146,5 +146,22 @@ export function StatusTable({ requestIds, statuses }: { requestIds: string[]; st
         })}
       </tbody>
     </table>
+  );
+}
+
+/**
+ * Blocked new hires and their milestone, computed from the dataset for a moment.
+ * Shows only shared fields: name, milestone, date (blocked since).
+ */
+export function BlockedList({ day, time }: { day: Day; time?: string }) {
+  const rows = blockedAt(day, time);
+  return (
+    <ul className="ob-blocked" data-testid="blocked-list">
+      {rows.map((b) => (
+        <li key={b.personId} data-person={b.personId} data-milestone={b.milestone.id}>
+          <b>{getPerson(b.personId).name}</b>: blocked on <b>{b.milestone.label}</b> since {DAY_LABELS[b.since]}
+        </li>
+      ))}
+    </ul>
   );
 }
